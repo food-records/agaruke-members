@@ -283,3 +283,5 @@ agaruke-members/
 会員/付与ポイントの表示と変更、一時QR（会計/限定の排他選択）、CRM追加/減算・履歴を実装。0ptと未設定の区別、同時再送の冪等性、注文単位の重複取得防止とMobile全額返金時の実効額取消を含む。2026-11-11、ユーザー承認により本番反映済み。API `3d8e392`（対象7系統）、Members `f16e1f8`、Staff `978b2db` / Hosting `8a7848952bedd8ed`、Admin `4391bd6` / App Engine `staff-points-4391bd6`を配信。Cloud Run全8系統100%、Rules配信元一致、認証/CORS・実行設定・公開画面を照合した。Staffは`VITE_STAFF_POINTS=true`、`VITE_STAFF_TERMINAL_V2=false`。実Kiosk通信・LINE QR受取・実ポイント変更・実決済は未検証。
 
 現行仕様は[Staffポイント](docs/STAFF_POINTS.md)。
+
+2026-12-02: 公開記念券 `AGARUKE500` を2027年1月31日末まで延長。詳細は[ShopifyとLINE連携の現行仕様](docs/SHOPIFY_DIRECT_ENTRY.md)。
