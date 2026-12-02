@@ -67,12 +67,12 @@
   window.addEventListener('agaruke:coupon-changed',syncSelection);
   window.addEventListener('agaruke:coupons-ready',syncSelection);
   function launchTicket(list){
-    if(Date.now()>=Date.parse('2026-11-30T14:59:00Z'))return false;
+    if(Date.now()>=Date.parse('2027-01-31T15:00:00Z'))return false;
     const card=el('article','coupon-ticket');const top=el('div','coupon-ticket-top');top.append(el('span','coupon-eyebrow','オープン記念クーポン'));
     const badge=el('span','coupon-badge','選択中');badge.hidden=true;top.append(badge);card.append(top);
     card.append(el('h3','coupon-current-title','AGARUKEオープン記念！500円OFF'));
     card.append(el('p','coupon-ticket-minimum','税込商品合計 3,800円以上'));
-    card.append(el('p','coupon-muted','1人1回・2026年11月30日まで・ポイント消費なし'));
+    card.append(el('p','coupon-muted','1人1回・2027年1月31日まで・ポイント消費なし'));
     const use=button('このクーポンを使う',async()=>{await couponSelect('AGARUKE500','AGARUKEオープン記念！500円OFF');say('AGARUKEオープン記念！500円OFFを選択しました。');},card);
     let clear;if(!state){clear=button('選択を解除する',async()=>{await couponSelect('');say('選択を解除しました。');},card,true);clear.hidden=true;}
     choices.push({code:'AGARUKE500',card,button:use,badge,clear});list.append(card);return true;

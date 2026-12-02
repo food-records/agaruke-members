@@ -12,5 +12,5 @@ test('public coupon needs no LINE; private expired coupons stay hidden and launc
  const c={code:'private',cost:200,minimum:3800,expires_at:'2026-12-01T00:00:00Z'};
  assert.equal(couponChoices({linked:false,coupons:[c]},now).length,1);
  assert.equal(couponChoices({linked:true,coupons:[c,c,{...c,code:'expired',expires_at:'2026-10-01T00:00:00Z'}]},now).length,2);
- assert.equal(couponChoices({},Date.parse('2026-11-30T14:59:00Z')).length,0);
+ assert.equal(couponChoices({},Date.parse('2027-01-31T15:00:00Z')).length,0);
 });

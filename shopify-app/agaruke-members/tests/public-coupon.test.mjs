@@ -11,7 +11,7 @@ test('usage query is scoped to the authenticated customer and the public code an
  assert.equal(status,'used');assert.match(variables.query,/customer_id:123 discount_code:AGARUKE500 status:any/);
  assert.equal(await launchCouponStatus('',()=>assert.fail('guest must not query orders'),now),'guest');
  assert.equal(await launchCouponStatus('123 OR *',()=>assert.fail('invalid customer must not query'),now),'unknown');
- assert.equal(await launchCouponStatus('123',()=>assert.fail('expired campaign must not query'),Date.parse('2026-12-01')),'expired');
+ assert.equal(await launchCouponStatus('123',()=>assert.fail('expired campaign must not query'),Date.parse('2027-01-31T15:00:00Z')),'expired');
 });
 test('uncertain and unrelated history never falsely marks a customer as used',async()=>{
  assert.equal(await launchCouponStatus('123',graphql([]),now),'not_used');

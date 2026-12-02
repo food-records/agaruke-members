@@ -1,4 +1,4 @@
-export const LAUNCH_COUPON_END = Date.parse('2026-11-30T14:59:00Z');
+export const LAUNCH_COUPON_END = Date.parse('2027-01-31T15:00:00Z');
 export type LaunchCouponStatus = 'guest' | 'not_used' | 'used' | 'unknown' | 'expired';
 type GraphQL = (query: string, options: {variables: Record<string, unknown>}) => Promise<Response>;
 export const launchUsageQuery = `#graphql
