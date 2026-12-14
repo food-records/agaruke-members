@@ -1,6 +1,6 @@
 # agaruke-members
 
-2026-12-14　[Shopifyのトップ・商品・カート改善](docs/SHOPIFY_DIRECT_ENTRY.md)を検証。テーマ公開は承認待ち。
+2026-12-14　[Shopifyのトップ・商品・カート改善](docs/SHOPIFY_DIRECT_ENTRY.md)を公開。配信元 affa370、公開テーマ191605014701の4ファイル再取得一致。
 
 ## SEO技術改善（2026-11-01）
 

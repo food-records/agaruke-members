@@ -1,6 +1,6 @@
 # agaruke-members TODO
 
-- [ ] Shopifyの購入導線改善は公開承認後に現行テーマとの差分を再照合し、限定配信と実機検証を行う。
+- 2026-12-14 Shopifyの購入導線改善を公開。進捗は共通台帳 task-6a1ab9e2863c49048dc41312 で管理。
 
 - [x] 2026-11-01: [SEO技術改善](docs/SHOPIFY_SEO_TECHNICAL_20261101.md)の画像サイズ候補・Organization空SNS除外を2ファイル限定で公開、公開HTMLと900px表示を確認（56f7766）。
 - [ ] LCP17.6秒の追加調査、390px実表示と保存後テーマ全文readbackを再確認。
