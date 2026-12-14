@@ -14,6 +14,20 @@ export function couponChoices(state,now=Date.now()) {
   }
   return choices;
 }
+export function benefitAvailability(state, coupon, choices, launchStatus) {
+  const points = state?.linked === true && state.ready === true
+    && state.link_test_only === false && state.expected_points > 0;
+  const availableCoupon = coupon?.currency === 'JPY' && choices.some(({code, minimum}) =>
+    Number.isFinite(coupon.itemSubtotal) && coupon.itemSubtotal >= minimum
+      && (code !== 'AGARUKE500' || !['used', 'expired', 'checking'].includes(launchStatus)));
+  return { points, availableCoupon, compact: !points && !availableCoupon && !coupon?.applicable };
+}
+export function showLaunchOffer(choices, cart, status) {
+  const ticket = choices.find(c => c.code === 'AGARUKE500');
+  return Boolean(ticket && !cart?.selected && cart?.currency === 'JPY'
+    && Number.isFinite(cart.itemSubtotal) && cart.itemSubtotal >= ticket.minimum
+    && !['used','expired'].includes(status));
+}
 if(typeof document!=='undefined')initialize();
 function initialize(){
   const english=document.documentElement.lang.startsWith('en');
@@ -35,28 +49,39 @@ function initialize(){
     current.append(row,title,clear);
     const details=node('details','benefits-choices');const summary=node('summary','',t('クーポンを選ぶ・変更する','Choose or change a coupon'));const list=node('div','benefits-list');details.append(summary,list);
     const foot=node('div','benefits-footer');const link=node('a','coupon-text-button',t('LINEで登録・連携する（任意）','Link LINE (optional)'));link.href='/apps/members';const invitation=node('p','coupon-muted',t('購入前に登録・連携すると、ご注文ごとに100ptを獲得できます。支払い完了後に付与します。','Register and link LINE before checkout to earn 100 points per order, awarded after payment.'));invitation.hidden=true;foot.append(link,invitation);
-    card.replaceChildren(head,points,current,details,feedback,foot);
-    const view={card,points,invitation,pointsText,badge,title,clear,list,link,feedback,choices:[]};views.push(view);
+    const compactNote=node('p','agaruke-benefits__compact-note',t('現在利用できる特典はありません。','No benefits are available for this cart.'));
+    compactNote.hidden=true;
+    card.replaceChildren(head,compactNote,points,current,details,feedback,foot);
+    const view={card,compactNote,points,invitation,pointsText,current,details,badge,title,clear,list,link,feedback,choices:[]};views.push(view);
     details.addEventListener('toggle',()=>{if(details.open)window.dispatchEvent(new Event('agaruke:benefits-open'));});
     clear.addEventListener('click',()=>choose(view,''));
   }
   }
+  let updating = false;
+  document.addEventListener('submit', event => {
+    if (updating && event.target.id === 'cart') event.preventDefault();
+  }, true);
   async function choose(view,code,title=''){
+    if (updating) return;
+    updating = true;
+    const checkout = document.querySelector('#checkout:not(:disabled)');
+    if (checkout) checkout.disabled = true;
     views.forEach(v=>v.card.setAttribute('aria-busy','true'));
     for(const v of views)for(const b of v.card.querySelectorAll('button'))b.disabled=true;
-    view.feedback.textContent=t('更新しています…','Updating…');
+    view.feedback.textContent=t('クーポンを更新中です。反映後に合計をご確認ください。','Updating coupon. Check the total before checkout.');
     try {
       if(!window.agarukeCoupons)throw Error(t('読み込み中です。少し待ってからお試しください。','Please try again in a moment.'));
       await window.agarukeCoupons.select(code,title);
       view.feedback.textContent=code?t('クーポンを選択しました。適用状態をご確認ください。','Coupon selected. Check its status above.'):t('選択を解除しました。クーポンは未使用のままです。','Coupon removed. It remains unused.');
     }catch(e){view.feedback.textContent=e.message;}
-    finally {views.forEach(v=>v.card.removeAttribute('aria-busy'));sync();}
+    finally {
+      updating = false;
+      if (checkout) checkout.disabled = false;
+      views.forEach(v=>v.card.removeAttribute('aria-busy'));sync();}
   }
   function render(){
     mount();
     for(const v of views){
-      v.points.hidden=state?.linked!==true;
-      v.invitation.hidden=state?.linked!==false;
       v.pointsText.textContent=benefitPoints(state,english);
       v.link.textContent=state?.linked?t('ポイント交換・会員ページ','Points and member page'):t('LINEで登録・連携する（任意）','Link LINE (optional)');
       v.list.replaceChildren();v.choices=[];
@@ -65,7 +90,7 @@ function initialize(){
         copy.append(node('p','',t(`商品税込${c.minimum.toLocaleString()}円以上・併用不可`,`Items ¥${c.minimum.toLocaleString()} or more · Cannot combine`)));
         if(c.public)copy.append(node('p','',t('1人1回・1月31日まで・LINE連携不要','Once per customer · Ends Jan 31 · No LINE required')));
         else if(c.expires_at)copy.append(node('p','',t('期限 ','Expires ')+new Date(c.expires_at).toLocaleDateString(english?'en-GB':'ja-JP',{timeZone:'Asia/Tokyo'})));
-        const button=node('button','coupon-button',t('選択する','Select'));button.type='button';button.addEventListener('click',()=>choose(v,c.code,c.title));row.append(copy,button);v.list.append(row);v.choices.push({code:c.code,button});
+        const button=node('button','coupon-button',t('選択する','Select'));button.type='button';button.addEventListener('click',()=>choose(v,c.code,c.title));row.append(copy,button);v.list.append(row);v.choices.push({code:c.code,minimum:c.minimum,button});
       }
       if(state?.linked&&!Array.isArray(state.coupons))v.list.append(node('p','coupon-muted',t('交換済みクーポンを確認しています…','Checking redeemed coupons…')));
       if(!v.choices.length)v.list.append(node('p','coupon-muted',t('利用できるクーポンはありません。','No coupons available.')));
@@ -76,11 +101,26 @@ function initialize(){
   function sync(){
     const api=window.agarukeCoupons;const selected=api?.current();
     for(const v of views){
+      const availability=benefitAvailability(state,selected,v.choices,api?.launchStatus?.());
+      v.card.classList.toggle('agaruke-benefits--compact',availability.compact);
+      v.compactNote.hidden=!availability.compact||typeof state?.linked!=='boolean';
+      v.points.hidden=!availability.points;
+      v.current.hidden=!selected?.selected;
+      const offer = showLaunchOffer(v.choices, selected, api?.launchStatus?.());
+      v.details.hidden = !availability.availableCoupon && !offer;
+      v.details.querySelector('summary').textContent = offer
+        ? t('500円OFF券は「選択する」を押してください','Select below for ¥500 off')
+        : t('クーポンを選ぶ・変更する','Choose or change a coupon');
+      if (offer && !v.offerShown) {
+        v.offerShown = true;
+        v.details.open = true;
+      }
+      v.invitation.hidden=availability.compact||state?.linked!==false;
       v.title.textContent=selected?.selected?selected.title:t('クーポンは選択されていません','No coupon selected');
       v.badge.textContent=selected?.selected?(selected.applicable?t('適用中','Applied'):t('利用不可','Not applicable')):t('未選択','None');
       v.badge.dataset.state=selected?.selected?(selected.applicable?'applied':'unmet'):'none';
-      v.clear.hidden=!selected?.selected;v.clear.disabled=false;
-      for(const c of v.choices){const active=api?.isSelected(c.code);const usage=c.code==='AGARUKE500'?api?.launchStatus?.():null;const used=usage==='used',checking=usage==='checking';c.button.textContent=used?t('使用済み','Used'):checking?t('確認中…','Checking…'):active?t('選択中','Selected'):t('選択する','Select');c.button.disabled=used||checking||Boolean(active);}
+      v.clear.hidden=!selected?.selected;v.clear.disabled=updating;
+      for(const c of v.choices){const active=api?.isSelected(c.code);const usage=c.code==='AGARUKE500'?api?.launchStatus?.():null;const used=usage==='used',checking=usage==='checking';c.button.textContent=used?t('使用済み','Used'):checking?t('確認中…','Checking…'):active?t('選択中','Selected'):t('選択する','Select');c.button.disabled=updating||used||checking||Boolean(active);}
     }
   }
   window.addEventListener('agaruke:benefits-state',e=>{state=e.detail;render();});

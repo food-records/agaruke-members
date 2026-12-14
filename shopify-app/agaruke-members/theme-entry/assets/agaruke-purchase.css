@@ -1,0 +1,14 @@
+#ag-trial-set { scroll-margin-top: 10rem; }
+.ag-purchase-dock { display: none; }
+@media (max-width: 749px) {
+  body:not(.overflow-hidden):not(:has(dialog[open], .drawer.active, .menu-opening, .cart-notification.active, details[open] .search-modal, product-modal[open], input:focus, textarea:focus)) .ag-purchase-dock:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgb(var(--color-background));
+    box-shadow: 0 -2px 14px #0001;
+  }
+  .ag-purchase-dock button { min-height: 48px; }
+}

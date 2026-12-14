@@ -14,6 +14,9 @@
   {%- capture members_identity_scope -%}benefits-live-v1|{{ customer.id }}|{% unless customer %}{{ cart.attributes._agaruke_purchase }}{% endunless %}|{{ cart.currency.iso_code }}{%- endcapture -%}
   <script id="agaruke-members-config" type="application/json">{"path":"/apps/members","cache_key":{{ members_cache_scope | sha256 | json }},"identity_key":{{ members_identity_scope | sha256 | json }},"has_cart_session":{% if cart.attributes._agaruke_purchase != blank %}true{% else %}false{% endif %},"legacy_note":{{ members_legacy_note | json }},"customer_present":{% if customer %}true{% else %}false{% endif %},"is_cart":{% if template.name == 'cart' %}true{% else %}false{% endif %}}</script>
   <style>
+    {% unless request.page_type == 'cart' %}
+      .shopify-section:has(.announcement-bar a[href*="/apps/members"]) { display: none !important; }
+    {% endunless %}
     html[data-agaruke-benefits-banner="ready"] .shopify-section:has(.announcement-bar a[href*="/apps/members"]) { display: none; }
     html:not([data-agaruke-members-state="unlinked"]) .shopify-section:has(.announcement-bar a[href*="/apps/members"]),
     html:not([data-agaruke-members-state="unlinked"]) .shopify-section:has(.announcement-bar a[href="https://shop.agaruke.com/apps/members"]) { display: none; }
@@ -31,11 +34,15 @@
       }
     } catch (_) {}
   </script>
-  <noscript><style>.shopify-section:has(.announcement-bar a[href*="/apps/members"]) { display: block !important; } [data-agaruke-member-card] { visibility: visible !important; }</style></noscript>
+  <noscript><style>[data-agaruke-member-card] { visibility: visible !important; }</style></noscript>
   {{ 'agaruke-coupons.css' | asset_url | stylesheet_tag }}
   <script type="module" src="{{ 'agaruke-coupons.js' | asset_url }}"></script>
   <script type="module" src="{{ 'agaruke-members-status.js' | asset_url }}"></script>
-  {% if request.page_type == 'product' or request.page_type == 'cart' %}
+  {% if request.page_type == 'product' or request.page_type == 'index' %}
+    {{ 'agaruke-purchase.css' | asset_url | stylesheet_tag }}
+    <script type="module" src="{{ 'agaruke-purchase.js' | asset_url }}"></script>
+  {% endif %}
+  {% if request.page_type == 'cart' %}
     <script type="module" src="{{ 'agaruke-benefits.js' | asset_url }}"></script>
   {% endif %}
 {% endunless %}

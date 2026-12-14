@@ -79,7 +79,7 @@ function initialize(){
   async function show(cart){
     mount();launchPresent=(cart.discount_codes||[]).some(item=>isLaunch(item.code));let label='';const code=cart.discount_codes?.find(c=>c.applicable===true)?.code||cart.discount_codes?.[0]?.code;
     if(code&&cart.attributes?._agaruke_coupon_hash){const patch=await couponChange(code);if(patch.attributes._agaruke_coupon_hash===cart.attributes._agaruke_coupon_hash)label=cart.attributes._agaruke_coupon_label||'';}
-    const summary=couponSummary(cart,label);selectedCode=code||'';const amount=(cart.cart_level_discount_applications||[]).filter(d=>d.type==='discount_code').reduce((sum,d)=>sum+Number(d.total_allocated_amount||0),0)/100;currentState={...summary,title:isLaunch(selectedCode)?couponTitle(selectedCode):label||couponTitle(selectedCode,amount),applicable:summary.applicable===true};renderBanner();window.dispatchEvent(new CustomEvent('agaruke:coupon-changed'));document.dispatchEvent(new Event('agaruke:banner-layout'));if(launchPresent){if(!launchActive)void checkLaunch();else if(launch.current()==='used')void reconcileUsed();}
+    const summary=couponSummary(cart,label);selectedCode=code||'';const amount=(cart.cart_level_discount_applications||[]).filter(d=>d.type==='discount_code').reduce((sum,d)=>sum+Number(d.total_allocated_amount||0),0)/100;currentState={...summary,title:isLaunch(selectedCode)?couponTitle(selectedCode):label||couponTitle(selectedCode,amount),applicable:summary.applicable===true,itemSubtotal:cart.items_subtotal_price/100,currency:cart.currency};renderBanner();window.dispatchEvent(new CustomEvent('agaruke:coupon-changed'));document.dispatchEvent(new Event('agaruke:banner-layout'));if(launchPresent){if(!launchActive)void checkLaunch();else if(launch.current()==='used')void reconcileUsed();}
   }
   function presentedState(){
     if(isLaunch(selectedCode)&&launch.current()==='used')return {...currentState,applicable:false,text:currentState.title+' 使用済み'};
@@ -87,7 +87,7 @@ function initialize(){
     return currentState;
   }
   function renderBanner(){
-    if(!bar)return;const view=benefitBanner(member,presentedState());bar.hidden=!view.visible;text.textContent=view.text;change.textContent=view.action||'変更';clear.hidden=member?.linked!==true||!currentState.selected;bar.dataset.state=view.mode;change.href=view.mode==='unlinked'||member?.linked===true?couponPageHref:ROOT+'cart';
+    if(!bar)return;const view=benefitBanner(member,presentedState());bar.hidden=location.pathname.replace(/\/$/,'')!==ROOT+'cart'||!presentedState().applicable||!view.visible;text.textContent=view.text;change.textContent=view.action||'変更';clear.hidden=member?.linked!==true||!currentState.selected;bar.dataset.state=view.mode;change.href=view.mode==='unlinked'||member?.linked===true?couponPageHref:ROOT+'cart';
   }
   window.addEventListener('agaruke:members-state',event=>{if(typeof event.detail?.linked==='boolean'){member=event.detail;renderBanner();document.dispatchEvent(new Event('agaruke:banner-layout'));}});
   async function refresh(){try{await show(await request('cart.js'));}catch{mount();text.textContent='クーポンの状態を確認できませんでした';}}
