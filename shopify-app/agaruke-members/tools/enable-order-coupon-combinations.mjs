@@ -1,4 +1,4 @@
-// Rename titles only. Never modify codes, values, eligibility, points or expiry.
+// Enable order-discount combinations only; preserve codes, values, eligibility, points and expiry.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {openSession} from '../app/session-storage.server.ts';
