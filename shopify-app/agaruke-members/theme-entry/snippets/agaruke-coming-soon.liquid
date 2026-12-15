@@ -1,0 +1,23 @@
+{% doc %}
+  商品一覧の下に、支給画像を使った新商品予告を表示する。
+{% enddoc %}
+<aside class="ag-coming-soon" aria-label="{% if request.locale.iso_code == 'en' %}New dishes coming soon{% else %}新商品のお知らせ{% endif %}">
+  <div class="ag-coming-soon__image">
+    <img src="{{ 'agaruke-and-more.webp' | asset_url }}" width="960" height="960" loading="lazy"
+      alt="{% if request.locale.iso_code == 'en' %}A question mark on a black plate. Pasta? Fish dishes? Coming soon.{% else %}黒いお皿の上のクエスチョンマーク。パスタ！？お魚料理！？ COMING SOON{% endif %}">
+  </div>
+  <div class="ag-coming-soon__copy">
+    <p class="ag-coming-soon__eyebrow">AND MORE</p>
+    <h2>{% if request.locale.iso_code == 'en' %}More dishes.<br>More to look forward to.{% else %}新商品も<br>続々追加予定{% endif %}</h2>
+    <p class="ag-coming-soon__description">{% if request.locale.iso_code == 'en' %}Look forward to your next delicious discovery.{% else %}次の一皿も、お楽しみに。{% endif %}</p>
+  </div>
+</aside>
+{% stylesheet %}
+  .ag-coming-soon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(28px,5vw,72px);margin:56px 0 16px;padding:clamp(20px,4vw,48px);background:#f4f1e9;color:#393c30;text-align:left}
+  .ag-coming-soon__image{max-width:420px;width:100%;justify-self:center}
+  .ag-coming-soon__image img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+  .ag-coming-soon__eyebrow{font-size:11px;letter-spacing:.25em;margin:0 0 18px}
+  .ag-coming-soon__copy h2{font-family:inherit;font-weight:500;font-size:clamp(26px,3vw,42px);line-height:1.6;letter-spacing:.07em;margin:0}
+  .ag-coming-soon__description{font-size:14px;line-height:1.9;margin:20px 0 0}
+  @media(max-width:749px){.ag-coming-soon{grid-template-columns:1fr;gap:26px;margin-top:36px;padding:24px 20px 30px}.ag-coming-soon__image{max-width:360px}.ag-coming-soon__copy{text-align:center}.ag-coming-soon__eyebrow{margin-bottom:12px}.ag-coming-soon__description{margin-top:14px}}
+{% endstylesheet %}

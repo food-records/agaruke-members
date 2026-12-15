@@ -289,3 +289,5 @@ agaruke-members/
 2026-12-02: 公開記念券 `AGARUKE500` を2027年1月31日末まで延長。詳細は[ShopifyとLINE連携の現行仕様](docs/SHOPIFY_DIRECT_ENTRY.md)。
 
 2026-12-15: 注文クーポンの併用許可と、カート特典欄の会員ポイント残高表示を実装。公開500円券と既存EC200円券の注文割引併用を本番保存・他条件不変を確認。新規交換券の発券も注文割引併用可へ変更。API `members-api-coupon-balance-588a2ba-r2`・backend `shopify-members-coupon-balance-588a2ba`へ各100%配信、公開テーマ191605014701の4ファイル読み戻し一致。Node57件、Go全package/Firestore Emulator、既存テスト会員の残高応答・未連携の非表示を確認。枚数の厳密制限は別対応。共通Task `task-9b87df2aa34444d5a4c58c01`。
+
+2026-12-15: 支給のand_more.jpgを使い、トップの商品一覧直下と標準の商品一覧ページの商品グリッド下に「新商品も続々追加予定」の告知を実装。画像全体を保持する軽量WebP、日英表示、PC横並び/モバイル縦並び。本番反映は後続。共通Task `task-49c7e2c1d4034fd4a7aa3915`。
