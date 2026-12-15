@@ -11,29 +11,6 @@
 {% assign ag_members = section.blocks | where: 'type', 'members' | first %}
 {% assign ag_bottom = section.blocks | where: 'type', 'bottom' | first %}
 <div class="ag-home">
-  {% if ag_about != blank %}
-  <section class="ag-about ag-wrap ag-section" {{ ag_about.shopify_attributes }} aria-labelledby="ag-about-heading" id="ag-about">
-    <div class="ag-about-copy">
-      <p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'eyebrow' %}</p>
-      <h2 id="ag-about-heading" style="font-size: clamp(25px, 3vw, 39px);">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'heading' %}</h2>
-      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'lead' %}</p>
-      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'body', desktop_break: true %}</p>
-      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'closing' %}</p>
-      <a class="ag-text-link" href="{{ ag_about.settings.cta_url | default: '#ag-products' }}">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'cta' %} <span aria-hidden="true">↗</span></a>
-    </div>
-    {% assign ag_about_image = ag_about.settings.image | default: section.settings.feature_product.featured_image %}
-    {% assign ag_about_alt = ag_about.settings.image_alt %}
-    {% if request.locale.iso_code == 'en' %}{% assign ag_about_alt = ag_about.settings.image_alt_en %}{% endif %}
-    {% if ag_about.settings.image == blank %}{% assign ag_about_alt = section.settings.feature_product.title %}{% endif %}
-    {% if ag_about_image != blank %}
-      <div class="ag-about-image">
-        {{ ag_about_image | image_url: width: 1100 | image_tag: widths: '400, 650, 700, 1100', sizes: '(min-width: 750px) 46vw, calc(100vw - 44px)', loading: 'lazy', alt: ag_about_alt }}
-        <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'caption' %}</p>
-      </div>
-    {% endif %}
-  </section>
-  {% endif %}
-
   {% if ag_menu != blank %}
   <section class="ag-products ag-wrap ag-section" id="ag-products" aria-labelledby="ag-products-heading">
     <div class="ag-section-top" {{ ag_menu.shopify_attributes }}><div><p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_menu.settings, key: 'eyebrow' %}</p><h2 id="ag-products-heading">{% render 'agaruke-copy', copy_settings: ag_menu.settings, key: 'heading', mobile_break: true %}</h2></div><a class="ag-text-link" href="{{ routes.all_products_collection_url }}">{% render 'agaruke-copy', copy_settings: ag_menu.settings, key: 'list_cta' %} <span aria-hidden="true">↗</span></a></div>
@@ -41,15 +18,43 @@
     {% assign ag_set_product = ag_set.settings.product %}
     {% if ag_set_product != blank %}
       <article class="ag-featured-set" {{ ag_set.shopify_attributes }} aria-labelledby="ag-set-heading">
-        <a class="ag-set-image" href="{{ ag_set_product.url }}" aria-label="{{ ag_set_product.title | escape }}">
+        <div class="ag-set-image">
           {% if ag_set_product.featured_image != blank %}{{ ag_set_product.featured_image | image_url: width: 1000 | image_tag: widths: '350, 500, 650, 750, 1000', sizes: '(min-width: 1256px) 570px, (min-width: 750px) calc(50vw - 40px), calc(100vw - 44px)', loading: 'lazy', alt: ag_set_product.title }}{% endif %}
-        </a>
+        </div>
         <div class="ag-set-copy">
-          <p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_set.settings, key: 'eyebrow' %}</p>
-          <h3 id="ag-set-heading"><a href="{{ ag_set_product.url }}">{{ ag_set_product.title | escape }}</a></h3>
+          <h3 id="ag-set-heading">{% if request.locale.iso_code == 'en' %}AGARUKE 3-dish set{% else %}AGARUKE 3種セット{% endif %}</h3>
           <p class="ag-set-description">{% render 'agaruke-copy', copy_settings: ag_set.settings, key: 'description' %}</p>
-          <p class="ag-product-price">{% if ag_set_product.compare_at_price > ag_set_product.price %}<s class="ag-set-original">{{ ag_set_product.compare_at_price | money }}</s> {% endif %}{{ ag_set_product.price | money }}{% if cart.taxes_included %}<span>{% render 'agaruke-copy', copy_settings: ag_menu.settings, key: 'tax_note' %}</span>{% endif %}</p>
-          <a class="ag-button ag-button-small" href="{{ ag_set_product.url }}">{% render 'agaruke-copy', copy_settings: ag_set.settings, key: 'cta' %} <span aria-hidden="true">↗</span></a>
+          {% assign set_sizes = '1,3,5' | split: ',' %}
+          <ul class="ag-set-options" role="list">
+            {% for size in set_sizes %}
+              {% assign product_key = 'product_' | append: size %}
+              {% assign offer = ag_set.settings[product_key] %}
+              {% if size == '1' %}{% assign offer = ag_set_product %}{% endif %}
+              {% if offer != blank %}
+                {% assign meals = size | times: 3 %}
+                {% assign priced_variant = offer.selected_or_first_available_variant %}
+                <li>
+                  <a href="{{ offer.url }}" {% if size == '1' %}class="ag-set-option-first"{% endif %}>
+                    <span>
+                      <strong>{% if request.locale.iso_code == 'en' %}{{ size }} {% if size == '1' %}set{% else %}sets{% endif %} · {{ meals }} meals{% else %}{{ size }}セット · {{ meals }}食{% endif %}</strong>
+                      {% if size == '1' %}<small>{% if request.locale.iso_code == 'en' %}Try all three dishes{% else %}初めての方に、3つの味を各1食{% endif %}</small>{% endif %}
+                    </span>
+                    <span>
+                      <strong>{{ priced_variant.price | money }}</strong>
+                      {% if priced_variant.compare_at_price > priced_variant.price %}
+                        {% assign savings = priced_variant.compare_at_price | minus: priced_variant.price %}
+                        <small>
+                          <s>{{ priced_variant.compare_at_price | money }}</s>
+                          {% if request.locale.iso_code == 'en' %}Save {{ savings | money }}{% else %}{{ savings | money }}お得{% endif %}
+                        </small>
+                      {% endif %}
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
         </div>
       </article>
       <p class="ag-single-heading">{% render 'agaruke-copy', copy_settings: ag_set.settings, key: 'single_heading' %}</p>
@@ -72,6 +77,20 @@
       {% endfor %}
     </div>
     <p class="ag-products-note">{% render 'agaruke-copy', copy_settings: ag_menu.settings, key: 'shipping_note' %}</p>
+  </section>
+  {% endif %}
+
+  {% if ag_how != blank %}
+  <section class="ag-how ag-section" {{ ag_how.shopify_attributes }} aria-labelledby="ag-how-heading" id="ag-how">
+    <div class="ag-wrap">
+      <p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_how.settings, key: 'eyebrow' %}</p>
+      <h2 id="ag-how-heading">{% render 'agaruke-copy', copy_settings: ag_how.settings, key: 'heading', mobile_break: true %}</h2>
+      <ol class="ag-steps">
+        {% if ag_step_one != blank %}<li {{ ag_step_one.shopify_attributes }}><span class="ag-step-number">01</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none" focusable="false"><path d="m22 49 38-18 38 18-38 19-38-19Zm0 0L9 34l36-18 15 15m38 18 13-15-36-18-15 15"/><g transform="rotate(-12 39 40)"><path d="M28 20h22l2 4-1 35-2 4H29l-2-4-1-35 2-4Z" fill="#fffaf1"/><path d="M28 25h22M29 58h20M31 21v3m4-3v3m4-3v3m4-3v3m4-3v3M32 36c4-4 10-4 14 0m-15 7c4 4 10 4 15 0m-13 6h11"/></g><g transform="rotate(5 62 35)"><path d="M51 11h22l2 4-1 39-2 4H52l-2-4-1-39 2-4Z" fill="#fffaf1"/><path d="M51 16h22M52 53h20M54 12v3m4-3v3m4-3v3m4-3v3m4-3v3M55 28c3-3 10-3 14 1l-2 12H55l-2-7 2-6Z"/></g><g transform="rotate(17 85 42)"><path d="M76 23h21l2 4-1 33-2 4H77l-2-4-1-33 2-4Z" fill="#fffaf1"/><path d="M76 28h21M77 59h19M79 24v3m4-3v3m4-3v3m4-3v3m4-3v3M80 38l5-3 5 4-3 5-6 1-3-4Zm8 9 6-3 2 5-5 5-5-2 2-5Z"/></g><path d="m22 49 38 19 38-19v29L60 97 22 78V49Z" fill="#f6f0e5"/><path d="M60 68v29m-38-48-12 14 38 19 12-14m38-19 12 14-38 19-12-14" fill="#f6f0e5"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_one.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_one.settings, key: 'body' %}</p></li>{% endif %}
+        {% if ag_step_two != blank %}<li {{ ag_step_two.shopify_attributes }}><span class="ag-step-number">02</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none"><path d="M21 53h78c-3 27-18 37-39 37S24 80 21 53Zm-6 39h90M43 40c-15-12 12-14 0-29m19 29c-15-12 12-14 0-29m19 29c-15-12 12-14 0-29"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_two.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_two.settings, key: 'body' %}</p></li>{% endif %}
+        {% if ag_step_three != blank %}<li {{ ag_step_three.shopify_attributes }}><span class="ag-step-number">03</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none"><ellipse cx="60" cy="59" rx="44" ry="27"/><ellipse cx="60" cy="59" rx="29" ry="17"/><path d="m90 8 3 8 9 3-9 4-3 8-4-8-8-4 8-3 4-8ZM20 12v17M12 20h16"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_three.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_three.settings, key: 'body' %}</p></li>{% endif %}
+      </ol>
+    </div>
   </section>
   {% endif %}
 
@@ -125,17 +144,32 @@
   </section>
   {% endif %}
 
-  {% if ag_how != blank %}
-  <section class="ag-how ag-section" {{ ag_how.shopify_attributes }} aria-labelledby="ag-how-heading" id="ag-how">
-    <div class="ag-wrap">
-      <p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_how.settings, key: 'eyebrow' %}</p>
-      <h2 id="ag-how-heading">{% render 'agaruke-copy', copy_settings: ag_how.settings, key: 'heading', mobile_break: true %}</h2>
-      <ol class="ag-steps">
-        {% if ag_step_one != blank %}<li {{ ag_step_one.shopify_attributes }}><span class="ag-step-number">01</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none" focusable="false"><path d="m22 49 38-18 38 18-38 19-38-19Zm0 0L9 34l36-18 15 15m38 18 13-15-36-18-15 15"/><g transform="rotate(-12 39 40)"><path d="M28 20h22l2 4-1 35-2 4H29l-2-4-1-35 2-4Z" fill="#fffaf1"/><path d="M28 25h22M29 58h20M31 21v3m4-3v3m4-3v3m4-3v3m4-3v3M32 36c4-4 10-4 14 0m-15 7c4 4 10 4 15 0m-13 6h11"/></g><g transform="rotate(5 62 35)"><path d="M51 11h22l2 4-1 39-2 4H52l-2-4-1-39 2-4Z" fill="#fffaf1"/><path d="M51 16h22M52 53h20M54 12v3m4-3v3m4-3v3m4-3v3m4-3v3M55 28c3-3 10-3 14 1l-2 12H55l-2-7 2-6Z"/></g><g transform="rotate(17 85 42)"><path d="M76 23h21l2 4-1 33-2 4H77l-2-4-1-33 2-4Z" fill="#fffaf1"/><path d="M76 28h21M77 59h19M79 24v3m4-3v3m4-3v3m4-3v3m4-3v3M80 38l5-3 5 4-3 5-6 1-3-4Zm8 9 6-3 2 5-5 5-5-2 2-5Z"/></g><path d="m22 49 38 19 38-19v29L60 97 22 78V49Z" fill="#f6f0e5"/><path d="M60 68v29m-38-48-12 14 38 19 12-14m38-19 12 14-38 19-12-14" fill="#f6f0e5"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_one.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_one.settings, key: 'body' %}</p></li>{% endif %}
-        {% if ag_step_two != blank %}<li {{ ag_step_two.shopify_attributes }}><span class="ag-step-number">02</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none"><path d="M21 53h78c-3 27-18 37-39 37S24 80 21 53Zm-6 39h90M43 40c-15-12 12-14 0-29m19 29c-15-12 12-14 0-29m19 29c-15-12 12-14 0-29"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_two.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_two.settings, key: 'body' %}</p></li>{% endif %}
-        {% if ag_step_three != blank %}<li {{ ag_step_three.shopify_attributes }}><span class="ag-step-number">03</span><div class="ag-step-art" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none"><ellipse cx="60" cy="59" rx="44" ry="27"/><ellipse cx="60" cy="59" rx="29" ry="17"/><path d="m90 8 3 8 9 3-9 4-3 8-4-8-8-4 8-3 4-8ZM20 12v17M12 20h16"/></svg></div><h3>{% render 'agaruke-copy', copy_settings: ag_step_three.settings, key: 'heading' %}</h3><p>{% render 'agaruke-copy', copy_settings: ag_step_three.settings, key: 'body' %}</p></li>{% endif %}
-      </ol>
+  {% if ag_about != blank %}
+  <section class="ag-about ag-wrap ag-section" {{ ag_about.shopify_attributes }} aria-labelledby="ag-about-heading" id="ag-about">
+    <div class="ag-about-copy">
+      <p class="ag-eyebrow">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'eyebrow' %}</p>
+      <h2 id="ag-about-heading" style="font-size: clamp(25px, 3vw, 39px);">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'heading' %}</h2>
+      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'lead' %}</p>
+      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'body', desktop_break: true %}</p>
+      <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'closing' %}</p>
+      <a class="ag-text-link" href="{{ ag_about.settings.cta_url | default: '#ag-products' }}">{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'cta' %} <span aria-hidden="true">↗</span></a>
     </div>
+    {% assign ag_about_image = ag_about.settings.image | default: section.settings.feature_product.featured_image %}
+    {% assign ag_about_alt = ag_about.settings.image_alt %}
+    {% if request.locale.iso_code == 'en' %}{% assign ag_about_alt = ag_about.settings.image_alt_en %}{% endif %}
+    {% if ag_about.settings.image == blank %}{% assign ag_about_alt = section.settings.feature_product.title %}{% endif %}
+    {% if ag_about != blank %}
+      <div class="ag-about-image">
+        {% if ag_about.settings.image != blank %}
+          {{ ag_about_image | image_url: width: 1100 | image_tag: widths: '400, 650, 700, 1100', sizes: '(min-width: 750px) 46vw, calc(100vw - 44px)', loading: 'lazy', alt: ag_about_alt }}
+        {% else %}
+          {% assign ag_about_alt = 'トマトソースの肉汁ミートボールと付け合わせの盛り付け' %}
+          {% if request.locale.iso_code == 'en' %}{% assign ag_about_alt = 'Meatballs in tomato sauce, plated with sides' %}{% endif %}
+          <img src="{{ 'agaruke-about-meatball.webp' | asset_url }}" width="1100" height="1100" loading="lazy" alt="{{ ag_about_alt | escape }}">
+        {% endif %}
+        <p>{% render 'agaruke-copy', copy_settings: ag_about.settings, key: 'caption' %}</p>
+      </div>
+    {% endif %}
   </section>
   {% endif %}
 
@@ -156,7 +190,7 @@
     <div class="ag-faq">
       {% for block in section.blocks %}
         {% if block.type == 'faq' %}
-          <details {{ block.shopify_attributes }}><summary>{% render 'agaruke-copy', copy_settings: block.settings, key: 'question' %}<span aria-hidden="true">＋</span></summary><div><p>{% render 'agaruke-copy', copy_settings: block.settings, key: 'answer' %}</p>{% if block.settings.show_shipping_policy and shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'agaruke-copy', copy_settings: block.settings, key: 'shipping_cta' %}</a>{% endif %}</div></details>
+          <details {{ block.shopify_attributes }}><summary>{% render 'agaruke-copy', copy_settings: block.settings, key: 'question' %}<span aria-hidden="true">＋</span></summary><div><p>{% render 'agaruke-copy', copy_settings: block.settings, key: 'answer' %}</p>{% if block.settings.show_shipping_policy and shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'agaruke-copy', copy_settings: block.settings, key: 'shipping_cta' %}</a>{% endif %}{% if block.settings.show_privacy_policy and shop.privacy_policy != blank %}<a href="{{ shop.privacy_policy.url }}">{% if request.locale.iso_code == 'en' %}Read our privacy policy{% else %}プライバシーポリシーを読む{% endif %}</a>{% endif %}</div></details>
         {% endif %}
       {% endfor %}
     </div>
@@ -980,6 +1014,12 @@
           "id": "show_shipping_policy",
           "label": "配送ポリシーへのリンクを表示",
           "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_privacy_policy",
+          "label": "プライバシーポリシーへのリンクを表示",
+          "default": false
         }
       ]
     },
@@ -1143,6 +1183,16 @@
           "id": "single_heading_en",
           "label": "single_heading（英語）",
           "default": "Choose your favorites individually."
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "3セットの商品"
+        },
+        {
+          "type": "product",
+          "id": "product_5",
+          "label": "5セットの商品"
         }
       ]
     }
