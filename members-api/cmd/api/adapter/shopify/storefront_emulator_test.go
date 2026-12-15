@@ -11,7 +11,7 @@ func TestStorefrontMembershipAndResumeEmulator(t *testing.T) {
 	h, ctx := emulator(t)
 	token, uid := purchaseFixture(t, h, ctx)
 	state := purchaseAction(t, h, map[string]any{"action": "storefront_status", "cart": "cart-original", "token": token}, 200)
-	if state["linked"] != true || state["ready"] != true || state["permanent"] != false {
+	if state["linked"] != true || state["ready"] != true || state["permanent"] != false || state["point"] != float64(1000) {
 		t.Fatal(state)
 	}
 	state = purchaseAction(t, h, map[string]any{"action": "storefront_status", "cart": "another-cart", "token": token}, 200)

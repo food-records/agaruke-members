@@ -287,3 +287,5 @@ agaruke-members/
 現行仕様は[Staffポイント](docs/STAFF_POINTS.md)。
 
 2026-12-02: 公開記念券 `AGARUKE500` を2027年1月31日末まで延長。詳細は[ShopifyとLINE連携の現行仕様](docs/SHOPIFY_DIRECT_ENTRY.md)。
+
+2026-12-15: 注文クーポンの併用許可と、カート特典欄の会員ポイント残高表示を実装。公開500円券と既存EC200円券の注文割引併用を本番保存・他条件不変を確認。新規交換券の発券も注文割引併用可へ変更。API/backend/themeの本番反映は後続。枚数の厳密制限は別対応。共通Task `task-9b87df2aa34444d5a4c58c01`。

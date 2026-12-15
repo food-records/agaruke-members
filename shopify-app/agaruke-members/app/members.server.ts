@@ -34,7 +34,7 @@ export function discountInput(c: Coupon, customer: string) {
     minimumRequirement: {subtotal: {greaterThanOrEqualToSubtotal: String(c.minimum)}},
     startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: c.expires_at,
     usageLimit: 1, appliesOncePerCustomer: true,
-    combinesWith: {orderDiscounts: false, productDiscounts: false, shippingDiscounts: false},
+    combinesWith: {orderDiscounts: true, productDiscounts: false, shippingDiscounts: false},
   };
 }
 type GraphQL = (query: string, options: {variables: Record<string, unknown>}) => Promise<Response>;

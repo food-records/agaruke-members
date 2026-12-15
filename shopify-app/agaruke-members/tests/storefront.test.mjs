@@ -84,3 +84,11 @@ test('inline coupon list requires verified linked state and is never persisted',
  assert.deepEqual(storefrontPresentation({linked:false,coupons:[coupon]},cart,false).coupons,[]);
  assert.ok(!JSON.stringify(cacheRecord(linked,'scope')).includes(coupon.code));
 });
+
+test('authenticated point balance survives presentation and cache without coupons, never for guests',()=>{
+ const state=storefrontPresentation({linked:true,point:0,coupons:[]},cart,false);
+ assert.equal(state.point,0);assert.equal(cacheRecord(state,'a').state.point,0);
+ assert.equal(storefrontPresentation({linked:false,point:900},cart,false).point,null);
+ assert.equal(cacheRecord({linked:false,point:900},'a').state.point,null);
+ assert.equal(storefrontPresentation({linked:true,point:-100},cart,false).point,-100);
+});

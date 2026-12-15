@@ -80,7 +80,7 @@
   function guestOffers(){
     choices=[];const owned=el('section','coupon-owned');owned.append(el('h2','','お持ちのクーポン'));
     const list=el('div','coupon-ticket-grid');if(!launchTicket(list))return;
-    owned.append(list,el('p','coupon-fine-print','LINE連携・Shopifyログイン不要。送料は利用条件に含まれません。他クーポンとの併用不可です。'));actions.append(owned);syncSelection();
+    owned.append(list,el('p','coupon-fine-print','LINE連携・Shopifyログイン不要。送料は利用条件に含まれません。他の注文クーポンと併用できます。'));actions.append(owned);syncSelection();
   }
   function returnPath(){
     const path=new URLSearchParams(location.search||'').get('return_to')||'';
@@ -126,7 +126,7 @@
         list.append(card);
       }
       if(!count)list.append(el('p','coupon-empty','お持ちのクーポンはありません。下のポイント交換から取得できます。'));
-      owned.append(list,el('p','coupon-fine-print','送料は利用条件に含まれません。各クーポンは1回限り・他クーポンとの併用不可です。'));actions.append(owned);
+      owned.append(list,el('p','coupon-fine-print','送料は利用条件に含まれません。各クーポンは1回限り・他の注文クーポンと併用できます。'));actions.append(owned);
     }
     if(exchangeEnabled&&!state.completed){
       const exchange=el('details','coupon-exchange');const summary=el('summary');summary.append(el('span','','ポイントでクーポンに交換'),el('span','coupon-expand','＋'));exchange.append(summary);

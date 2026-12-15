@@ -128,5 +128,5 @@ func (h handler) storefrontState(w http.ResponseWriter, r *http.Request, token, 
 			coupons = append(coupons, c)
 		}
 	}
-	presenter.EncodeWithMessage(w, map[string]any{"linked": true, "permanent": permanent, "ready": ready, "token": newToken, "coupons": coupons})
+	presenter.EncodeWithMessage(w, map[string]any{"linked": true, "permanent": permanent, "point": m.Point, "ready": ready, "token": newToken, "coupons": coupons})
 }

@@ -35,3 +35,11 @@ test('coupon takes priority without LINE, registration is optional and linked sh
 });
 
 test('launch name ignores old stored display labels',()=>{assert.equal(couponSummary({discount_codes:[{code:'AGARUKE500',applicable:true}]},'公開記念 500円OFFクーポン').text,'AGARUKEオープン記念！500円OFF 適用中');});
+
+test('selecting a point ticket retains the opening coupon and replaces another point ticket',async()=>{
+ const {combinedCodes}=await import('../theme-entry/assets/agaruke-coupons.js');
+ const a='AM'+'a'.repeat(64),b='AM'+'b'.repeat(64);
+ assert.equal(combinedCodes(b,{discount_codes:[{code:'AGARUKE500'},{code:a}]}),'AGARUKE500,'+b);
+ assert.equal(combinedCodes('AGARUKE500',{discount_codes:[{code:a}]}),a+',AGARUKE500');
+ assert.equal(combinedCodes('',{discount_codes:[{code:a}]}),'');
+});

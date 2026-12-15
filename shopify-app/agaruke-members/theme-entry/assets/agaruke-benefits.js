@@ -1,3 +1,8 @@
+export function memberBalance(state,english=false) {
+  if(state?.linked!==true)return null;
+  if(!Number.isSafeInteger(state.point))return english?'Checking point balance…':'ポイント残高を確認中…';
+  return (english?'Point balance: ':'ポイント残高：')+state.point.toLocaleString(english?'en-US':'ja-JP')+' pt';
+}
 export function benefitPoints(state,english=false) {
   if(!state?.linked)return english?'Link LINE before checkout to earn 100 points per order.':'購入前のLINE連携で、ご注文ごとに100pt';
   if(state.link_test_only)return english?'Purchase points are currently paused.':'購入ポイント付与は現在停止中です';
@@ -43,6 +48,7 @@ function initialize(){
     card.removeAttribute('style');card.className='agaruke-benefits';
     const head=node('div','benefits-heading');head.append(node('h2','',t('お買い物の特典','Shopping benefits')),node('span','benefits-eyebrow','AGARUKE MEMBERS'));
     const points=node('section','benefits-points');points.hidden=true;points.append(node('span','benefits-label',t('購入ポイント','Purchase points')));const pointsText=node('p');points.append(pointsText);
+    const balance=node('p','benefits-balance');balance.setAttribute('role','status');balance.hidden=true;
     const current=node('section','benefits-current');const row=node('div','benefits-row');row.append(node('span','benefits-label',t('クーポン','Coupon')));const badge=node('span','coupon-badge');row.append(badge);const title=node('p','benefits-current-title');
     const clear=node('button','coupon-text-button',t('選択を解除','Remove coupon'));clear.type='button';
     const feedback=node('p','benefits-feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
@@ -51,8 +57,8 @@ function initialize(){
     const foot=node('div','benefits-footer');const link=node('a','coupon-text-button',t('LINEで登録・連携する（任意）','Link LINE (optional)'));link.href='/apps/members';const invitation=node('p','coupon-muted',t('購入前に登録・連携すると、ご注文ごとに100ptを獲得できます。支払い完了後に付与します。','Register and link LINE before checkout to earn 100 points per order, awarded after payment.'));invitation.hidden=true;foot.append(link,invitation);
     const compactNote=node('p','agaruke-benefits__compact-note',t('現在利用できる特典はありません。','No benefits are available for this cart.'));
     compactNote.hidden=true;
-    card.replaceChildren(head,compactNote,points,current,details,feedback,foot);
-    const view={card,compactNote,points,invitation,pointsText,current,details,badge,title,clear,list,link,feedback,choices:[]};views.push(view);
+    card.replaceChildren(head,balance,compactNote,points,current,details,feedback,foot);
+    const view={card,balance,compactNote,points,invitation,pointsText,current,details,badge,title,clear,list,link,feedback,choices:[]};views.push(view);
     details.addEventListener('toggle',()=>{if(details.open)window.dispatchEvent(new Event('agaruke:benefits-open'));});
     clear.addEventListener('click',()=>choose(view,''));
   }
@@ -82,12 +88,13 @@ function initialize(){
   function render(){
     mount();
     for(const v of views){
+      const balance=memberBalance(state,english);v.balance.hidden=balance===null;v.balance.textContent=balance||'';
       v.pointsText.textContent=benefitPoints(state,english);
       v.link.textContent=state?.linked?t('ポイント交換・会員ページ','Points and member page'):t('LINEで登録・連携する（任意）','Link LINE (optional)');
       v.list.replaceChildren();v.choices=[];
       for(const c of couponChoices(state)){
         const row=node('article','benefits-ticket');const copy=node('div');copy.append(node('strong','',c.public?t('AGARUKEオープン記念！500円OFF','AGARUKE opening offer! ¥500 off'):t(`${c.cost.toLocaleString()}円OFF（交換済み）`,`¥${c.cost.toLocaleString()} off (redeemed)`)));
-        copy.append(node('p','',t(`商品税込${c.minimum.toLocaleString()}円以上・併用不可`,`Items ¥${c.minimum.toLocaleString()} or more · Cannot combine`)));
+        copy.append(node('p','',t(`商品税込${c.minimum.toLocaleString()}円以上・他の注文クーポンと併用可`,`Items ¥${c.minimum.toLocaleString()} or more · Can combine with order coupons`)));
         if(c.public)copy.append(node('p','',t('1人1回・1月31日まで・LINE連携不要','Once per customer · Ends Jan 31 · No LINE required')));
         else if(c.expires_at)copy.append(node('p','',t('期限 ','Expires ')+new Date(c.expires_at).toLocaleDateString(english?'en-GB':'ja-JP',{timeZone:'Asia/Tokyo'})));
         const button=node('button','coupon-button',t('選択する','Select'));button.type='button';button.addEventListener('click',()=>choose(v,c.code,c.title));row.append(copy,button);v.list.append(row);v.choices.push({code:c.code,minimum:c.minimum,button});

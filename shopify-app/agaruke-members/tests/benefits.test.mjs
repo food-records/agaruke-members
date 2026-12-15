@@ -26,3 +26,12 @@ test('500円券の提示は対象金額・通貨・期限・利用状況を守�
  assert.equal(showLaunchOffer(choices,{...cart,itemSubtotal:3800},'guest'),true);
  assert.equal(showLaunchOffer([],cart,'guest'),false);
 });
+
+test('balance remains visible with zero points and no coupons, and is hidden when unlinked',async()=>{
+ const {memberBalance}=await import('../theme-entry/assets/agaruke-benefits.js');
+ assert.equal(memberBalance({linked:true,point:0,coupons:[]}),'ポイント残高：0 pt');
+ assert.equal(memberBalance({linked:true,point:1200,coupons:[]}),'ポイント残高：1,200 pt');
+ assert.equal(memberBalance({linked:true,point:-100}),'ポイント残高：-100 pt');
+ assert.equal(memberBalance({linked:false,point:1200}),null);
+ assert.equal(memberBalance({linked:true}),'ポイント残高を確認中…');
+});

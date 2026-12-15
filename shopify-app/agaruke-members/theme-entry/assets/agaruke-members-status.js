@@ -11,7 +11,7 @@ export function clearLegacyAnnotation(cart) {
 export function cacheRecord(state,key,now=Date.now(),identityKey=key) {
   if(typeof state?.linked!=='boolean')return null;
   return {version:3,key,identity_key:identityKey,at:now,state:{linked:state.linked===true,ready:state.ready===true,permanent:state.permanent===true,
-    expected_points:state.expected_points===100?100:0,link_test_only:state.link_test_only!==false,
+    point:state.linked===true&&Number.isSafeInteger(state.point)?state.point:null,expected_points:state.expected_points===100?100:0,link_test_only:state.link_test_only!==false,
     coupon_count:Number.isInteger(state.coupon_count)&&state.coupon_count>0?state.coupon_count:0,test_coupon_count:Number.isInteger(state.test_coupon_count)&&state.test_coupon_count>0?state.test_coupon_count:0,coupon_url:'/apps/members'}};
 }
 export function readDisplayCache(storage,key,now=Date.now(),identityKey=key) {

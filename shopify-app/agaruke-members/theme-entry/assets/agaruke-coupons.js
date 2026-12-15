@@ -8,6 +8,13 @@ export function couponTitle(code, amount = 0) {
   if (/^AM[a-f0-9]{64}$/i.test(code)) return amount > 0 ? `EC ${amount.toLocaleString()}円OFFクーポン` : 'ECポイント交換クーポン';
   return 'クーポン';
 }
+export function combinedCodes(code, cart) {
+  if(!code)return '';
+  const existing=(cart?.discount_codes||[]).map(c=>c.code);
+  if(isLaunch(code))return [...existing.filter(c=>/^AM[a-f0-9]{64}$/i.test(c)).slice(0,1),code].join(',');
+  if(/^AM[a-f0-9]{64}$/i.test(code))return [...existing.filter(isLaunch).slice(0,1),code].join(',');
+  return code;
+}
 export async function couponChange(code, title = '') {
   const digest = code ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),x=>x.toString(16).padStart(2,'0')).join('') : '';
   return {discount:code,attributes:{_agaruke_coupon_label:code?title:'',_agaruke_coupon_hash:digest}};
@@ -19,7 +26,7 @@ export function couponSummary(cart, label = '') {
   const code=codes.find(c=>c.applicable===true)?.code||codes[0]?.code||applied[0]?.title||'';
   const valid=codes.length?codes.some(c=>c.applicable===true):applied.length>0;
   const amount=(applied.reduce((sum,d)=>sum+Number(d.total_allocated_amount||0),0))/100;
-  const title=isLaunch(code)?couponTitle(code):label||couponTitle(code,amount);
+  const title=codes.filter(c=>c.applicable===true).length>1?codes.filter(c=>c.applicable===true).map(c=>couponTitle(c.code)).join(' ＋ '):isLaunch(code)?couponTitle(code):label||couponTitle(code,amount);
   return {selected:true,applicable:valid,text:valid?`${title} 適用中`:`${title} 選択中（利用できません）`};
 }
 export function benefitBanner(member,coupon) {
@@ -33,7 +40,7 @@ function initialize(){
   let member=window.agarukeMemberPresentation;
   const returnTo=/^\/(collections|products|search)(\/|\?|$)/.test(location.pathname)?location.pathname+location.search:'';
   const couponPageHref='/apps/members'+(returnTo?'?return_to='+encodeURIComponent(returnTo):'');
-  let bar, text, change, clear, busy=false, pending, selectedCode='', currentState={selected:false,title:'クーポン未選択',text:'クーポン未選択',applicable:false};
+  let bar, text, change, clear, busy=false, pending, selectedCode='', selectedCodes=[], currentState={selected:false,title:'クーポン未選択',text:'クーポン未選択',applicable:false};
   let launchActive=false, launchPresent=false, reconciling=false, pendingReconcile=false;
   const launch=createLaunchCouponState({
     initial:'unknown',
@@ -77,9 +84,9 @@ function initialize(){
     const content=document.createElement('div');content.className='agaruke-coupon-banner-inner';content.append(text,change,clear);bar.append(content);const header=document.querySelector('.section-header');if(header)header.before(bar);else document.body.prepend(bar);document.dispatchEvent(new Event('agaruke:banner-layout'));
   }
   async function show(cart){
-    mount();launchPresent=(cart.discount_codes||[]).some(item=>isLaunch(item.code));let label='';const code=cart.discount_codes?.find(c=>c.applicable===true)?.code||cart.discount_codes?.[0]?.code;
+    mount();selectedCodes=(cart.discount_codes||[]).map(c=>c.code);launchPresent=(cart.discount_codes||[]).some(item=>isLaunch(item.code));let label='';const code=cart.discount_codes?.find(c=>c.applicable===true)?.code||cart.discount_codes?.[0]?.code;
     if(code&&cart.attributes?._agaruke_coupon_hash){const patch=await couponChange(code);if(patch.attributes._agaruke_coupon_hash===cart.attributes._agaruke_coupon_hash)label=cart.attributes._agaruke_coupon_label||'';}
-    const summary=couponSummary(cart,label);selectedCode=code||'';const amount=(cart.cart_level_discount_applications||[]).filter(d=>d.type==='discount_code').reduce((sum,d)=>sum+Number(d.total_allocated_amount||0),0)/100;currentState={...summary,title:isLaunch(selectedCode)?couponTitle(selectedCode):label||couponTitle(selectedCode,amount),applicable:summary.applicable===true,itemSubtotal:cart.items_subtotal_price/100,currency:cart.currency};renderBanner();window.dispatchEvent(new CustomEvent('agaruke:coupon-changed'));document.dispatchEvent(new Event('agaruke:banner-layout'));if(launchPresent){if(!launchActive)void checkLaunch();else if(launch.current()==='used')void reconcileUsed();}
+    const summary=couponSummary(cart,label);selectedCode=code||'';const amount=(cart.cart_level_discount_applications||[]).filter(d=>d.type==='discount_code').reduce((sum,d)=>sum+Number(d.total_allocated_amount||0),0)/100;currentState={...summary,title:summary.text.replace(/ (適用中|選択中（利用できません）)$/,''),applicable:summary.applicable===true,itemSubtotal:cart.items_subtotal_price/100,currency:cart.currency};renderBanner();window.dispatchEvent(new CustomEvent('agaruke:coupon-changed'));document.dispatchEvent(new Event('agaruke:banner-layout'));if(launchPresent){if(!launchActive)void checkLaunch();else if(launch.current()==='used')void reconcileUsed();}
   }
   function presentedState(){
     if(isLaunch(selectedCode)&&launch.current()==='used')return {...currentState,applicable:false,text:currentState.title+' 使用済み'};
@@ -93,10 +100,10 @@ function initialize(){
   async function refresh(){try{await show(await request('cart.js'));}catch{mount();text.textContent='クーポンの状態を確認できませんでした';}}
   async function select(code,title=''){
     if(busy)throw Error('クーポンを更新しています。');busy=true;mount();clear.disabled=true;
-    try{if(isLaunch(code)){const status=await checkLaunch();if(status==='used')throw Error('この500円クーポンは使用済みです。');if(status==='expired')throw Error('この500円クーポンは有効期限が切れています。');}const cart=await request('cart/update.js',await couponChange(code,title));await show(cart);if(location.pathname.replace(/\/$/,'').endsWith('/cart'))location.reload();return cart;}
+    try{if(isLaunch(code)){const status=await checkLaunch();if(status==='used')throw Error('この500円クーポンは使用済みです。');if(status==='expired')throw Error('この500円クーポンは有効期限が切れています。');}const before=await getCart({fresh:true});const cart=await request('cart/update.js',await couponChange(combinedCodes(code,before),title));await show(cart);if(location.pathname.replace(/\/$/,'').endsWith('/cart'))location.reload();return cart;}
     finally{busy=false;clear.disabled=false;const reconcile=pendingReconcile;pendingReconcile=false;if(reconcile)void reconcileUsed();}
   }
-  window.agarukeCoupons={select,refresh,launchStatus:()=>launch.current(),checkLaunch,current:()=>({...presentedState()}),memberSelected:()=>/^AM(?:[a-f0-9]{64}|TEST[A-F0-9]{32})$/i.test(selectedCode),isSelected:code=>Boolean(code)&&code===selectedCode};
+  window.agarukeCoupons={select,refresh,launchStatus:()=>launch.current(),checkLaunch,current:()=>({...presentedState()}),memberSelected:()=>selectedCodes.some(c=>/^AM(?:[a-f0-9]{64}|TEST[A-F0-9]{32})$/i.test(c)),isSelected:code=>Boolean(code)&&selectedCodes.includes(code)};
   function schedule(){clearTimeout(pending);pending=setTimeout(refresh,100);}
   if(typeof subscribe==='function'&&typeof PUB_SUB_EVENTS!=='undefined')subscribe(PUB_SUB_EVENTS.cartUpdate,schedule);
   window.addEventListener('pageshow',e=>{if(e.persisted){schedule();if(launchActive){launch.invalidate();void checkLaunch();}}});

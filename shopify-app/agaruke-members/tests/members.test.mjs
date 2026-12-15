@@ -8,12 +8,12 @@ test('Shopify signed context still requires the correct audience, shop and logge
  for(const bad of [{...good,sub:undefined},{...good,sub:'123'},{...good,dest:'foreign.myshopify.com'},{...good,aud:'another-app'}]) assert.throws(()=>customerContext(bad,shop,'test-app'));
 });
 const coupon={id:'test-coupon',code:'AMTEST',cost:200,minimum:4000,status:'pending',expires_at:'2027-01-01T00:00:00Z'};
-test('discount is one-use, customer-restricted, has the correct threshold and cannot combine',()=>{
+test('discount is one-use, customer-restricted, has the correct threshold and combines only with order discounts',()=>{
  const input=discountInput(coupon,'123');
  assert.deepEqual(input.context,{customers:{add:['gid://shopify/Customer/123']}});
  assert.equal(input.title,'EC 200円OFFクーポン（商品合計4,000円以上）');assert.equal(input.usageLimit,1);assert.equal(input.customerGets.value.discountAmount.amount,'200');
  assert.equal(input.minimumRequirement.subtotal.greaterThanOrEqualToSubtotal,'4000');
- assert.deepEqual(input.combinesWith,{orderDiscounts:false,productDiscounts:false,shippingDiscounts:false});
+ assert.deepEqual(input.combinesWith,{orderDiscounts:true,productDiscounts:false,shippingDiscounts:false});
 });
 test('retry finds an already-created code and activates the same coupon without a second mutation',async()=>{
  process.env.MEMBERS_API_URL='https://members.example.test';process.env.MEMBERS_SERVICE_KEY='test-only';
