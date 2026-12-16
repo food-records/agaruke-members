@@ -64,11 +64,13 @@ function initialize(){
   }
   }
   let updating = false;
+  let automaticAttempted = false;
   document.addEventListener('submit', event => {
     if (updating && event.target.id === 'cart') event.preventDefault();
   }, true);
   async function choose(view,code,title=''){
     if (updating) return;
+    automaticAttempted = true;
     updating = true;
     const checkout = document.querySelector('#checkout:not(:disabled)');
     if (checkout) checkout.disabled = true;
@@ -107,6 +109,11 @@ function initialize(){
   }
   function sync(){
     const api=window.agarukeCoupons;const selected=api?.current();
+    if (!automaticAttempted && !updating && views.length &&
+        showLaunchOffer(couponChoices(state), selected, api?.launchStatus?.())) {
+      automaticAttempted = true;
+      void choose(views[0], 'AGARUKE500', 'AGARUKEオープン記念！500円OFF');
+    }
     for(const v of views){
       const availability=benefitAvailability(state,selected,v.choices,api?.launchStatus?.());
       v.card.classList.toggle('agaruke-benefits--compact',availability.compact);
@@ -116,7 +123,7 @@ function initialize(){
       const offer = showLaunchOffer(v.choices, selected, api?.launchStatus?.());
       v.details.hidden = !availability.availableCoupon && !offer;
       v.details.querySelector('summary').textContent = offer
-        ? t('500円OFF券は「選択する」を押してください','Select below for ¥500 off')
+        ? t('500円OFF券を自動適用します','Applying ¥500 off automatically')
         : t('クーポンを選ぶ・変更する','Choose or change a coupon');
       if (offer && !v.offerShown) {
         v.offerShown = true;
