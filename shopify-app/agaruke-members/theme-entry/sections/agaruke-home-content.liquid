@@ -38,6 +38,7 @@
                   <a data-ag-event="ag_table_{{ size }}" href="{{ offer.url }}" {% if size == '1' %}class="ag-set-option-first"{% endif %}>
                     <span>
                       <strong>{% if request.locale.iso_code == 'en' %}{{ size }} {% if size == '1' %}set{% else %}sets{% endif %} · {{ meals }} meals{% else %}{{ size }}セット · {{ meals }}食{% endif %}</strong>
+                      {% render 'agaruke-free-shipping', offer: offer %}
                       {% if size == '1' %}<small>{% if request.locale.iso_code == 'en' %}Try all three dishes{% else %}初めての方に、3つの味を各1食{% endif %}</small>{% endif %}
                     </span>
                     <span>
