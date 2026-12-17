@@ -8,9 +8,51 @@ function measure(name, attempts = 20) {
     setTimeout(() => measure(name, attempts - 1), 250);
   }
 }
+// 既存タグは複数イベントをまとめて送る。画面遷移では次のページで1回だけ渡す。
+// 保存するのは同意済みの同一タブ内のイベント名と商品・一覧のパス、有効時刻だけ。
+const tapKey = 'ag:next-tap';
+const tapName = /^ag_(?:hero_tap|photo_tap|title_tap|catalog_tap|(?:table|bundle)_[135])$/;
+function analyticsAllowed() {
+  if (window.Shopify?.designMode) return false;
+  const allowed = window.Shopify?.customerPrivacy?.analyticsProcessingAllowed?.();
+  if (typeof allowed === 'boolean') return allowed;
+  const consent = window.dataLayer?.findLast?.(row => row?.[0] === 'consent' && row[2]?.analytics_storage);
+  return consent?.[2].analytics_storage === 'granted';
+}
+function receiveTap(attempts = 20) {
+  try {
+    const raw = window.sessionStorage?.getItem(tapKey);
+    if (!raw) return;
+    const { name, path, expires } = JSON.parse(raw);
+    if (path === window.location.pathname && tapName.test(name) && expires > Date.now()) {
+      if (!analyticsAllowed() && attempts > 0) {
+        setTimeout(() => receiveTap(attempts - 1), 250);
+        return;
+      }
+      window.sessionStorage.removeItem(tapKey);
+      if (analyticsAllowed()) measure(name);
+    } else {
+      window.sessionStorage.removeItem(tapKey);
+    }
+  } catch { /* ストレージ制限時も商品表示は継続する。 */ }
+}
+if (document.prerendering) document.addEventListener('prerenderingchange', () => receiveTap(), {once:true});
+else receiveTap();
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-ag-event]');
-  if (link && !event.defaultPrevented) measure(link.dataset.agEvent);
+  if (!link || event.defaultPrevented || !tapName.test(link.dataset.agEvent)) return;
+  const name = link.dataset.agEvent;
+  if (analyticsAllowed() && link.origin === window.location.origin && !link.target &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+      /\/(products|collections)\//.test(link.pathname)) {
+    try {
+      window.sessionStorage.setItem(tapKey, JSON.stringify({
+        name, path: link.pathname, expires: Date.now() + 30000
+      }));
+      return;
+    } catch { /* 利用不可の場合は現在のページから送る。 */ }
+  }
+  measure(name);
 });
 function recordVisible(element, name) {
   if (!element || !window.IntersectionObserver) return;

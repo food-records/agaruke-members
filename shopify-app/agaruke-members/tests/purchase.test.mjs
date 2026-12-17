@@ -8,7 +8,7 @@ function setup(allowed = true) {
   const handlers = {}, hits = [], timers = [], offer = {};
   const on = (name, fn) => { handlers[name] = fn; };
   const window = {
-    addEventListener: on, Shopify: {customerPrivacy: {analyticsProcessingAllowed: () => allowed}},
+    addEventListener: on, location:{origin:'https://example.com'}, Shopify: {customerPrivacy: {analyticsProcessingAllowed: () => allowed}},
     gtag: (...args) => hits.push(args), dataLayer: [['config', 'existing']]
   };
   const document = {
@@ -51,4 +51,33 @@ test('使用済み・期限切れでは初回価格を非表示にする', () =>
     handlers['agaruke:launch-coupon-state']({detail:{state}});
     assert.equal(offer.hidden,state !== 'guest');
   }
+});
+test('同意済みの同一タブは遷移先のみで1回送信し、クエリを保持しない', () => {
+  let saved;
+  const init = (path, allowed = true) => {
+    const hits = [], handlers = {};
+    const window = {
+      addEventListener: () => {}, location: {origin:'https://example.com',pathname:path},
+      Shopify:{customerPrivacy:{analyticsProcessingAllowed:()=>allowed}},
+      dataLayer:[['config','existing']], gtag:(type,name)=>hits.push(name),
+      sessionStorage:{getItem:()=>saved, setItem:(_,v)=>{saved=v;}, removeItem:()=>{saved=null;}}
+    };
+    const document = {addEventListener:(n,fn)=>{handlers[n]=fn;},querySelector:()=>null,
+      getElementById:()=>null,querySelectorAll:()=>[]};
+    vm.runInNewContext(read('assets/agaruke-purchase.js'), {document,window,setTimeout:fn=>fn()});
+    const click = () => handlers.click({target:{closest:()=>({origin:window.location.origin,
+      pathname:'/products/set',search:'?test=excluded',dataset:{agEvent:'ag_hero_tap'}})}});
+    return {hits,click};
+  };
+  const source=init('/');
+  source.click();
+  assert.equal(saved.includes('excluded'),false);
+  assert.deepEqual(source.hits,[]);
+  assert.deepEqual(init('/products/set').hits,['ag_hero_tap']);
+  assert.deepEqual(init('/products/set').hits,[]);
+  source.click();
+  assert.deepEqual(init('/products/other').hits,[]);
+  source.click();
+  assert.deepEqual(init('/products/set',false).hits,[]);
+  assert.equal(saved,null);
 });

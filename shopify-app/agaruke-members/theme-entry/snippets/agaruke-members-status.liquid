@@ -41,6 +41,8 @@
   {% if request.page_type == 'product' or request.page_type == 'index' %}
     {% if request.page_type == 'product' %}{% render 'agaruke-set-choices' %}{% endif %}
     {{ 'agaruke-purchase.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'product' or request.page_type == 'index' or request.page_type == 'collection' %}
     <script type="module" src="{{ 'agaruke-purchase.js' | asset_url }}"></script>
   {% endif %}
   {% if request.page_type == 'cart' %}
