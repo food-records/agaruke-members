@@ -1,0 +1,25 @@
+{% doc %}
+  3種セットの商品ページで、現在の商品以外のセット数を選べるようにする。
+{% enddoc %}
+{% assign handles = 'agaruke-3種セット-1,agaruke-3種セット-3セット-9食,agaruke-3種セット-5セット-15食' | split: ',' %}
+{% if handles contains product.handle %}
+  <template id="ag-set-choices">
+    <div class="ag-choices">
+      {% render 'agaruke-set-price', offer: product, mode: 'detail' %}
+      <strong>{% if request.locale.iso_code == 'en' %}Other set sizes{% elsif product.handle == handles.first %}まとめ買いはこちら{% else %}ほかのセット数を見る{% endif %}</strong>
+      {% assign sizes = '1,3,5' | split: ',' %}
+      {% for handle in handles %}
+        {% if handle == product.handle %}{% continue %}{% endif %}
+        {% assign other = all_products[handle] %}
+        {% if other != blank and other.available %}
+          {% assign count = sizes[forloop.index0] %}
+          <a href="{{ other.url }}" data-ag-event="ag_bundle_{{ count }}">
+            <span>{% if request.locale.iso_code == 'en' %}{{ count }} {% if count == '1' %}set{% else %}sets{% endif %} · {{ count | times: 3 }} meals{% else %}{{ count }}セット・{{ count | times: 3 }}食{% endif %}</span>
+            <span>{{ other.selected_or_first_available_variant.price | money }} {% render 'agaruke-set-price', offer: other, mode: 'price' %}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </template>
+{% endif %}

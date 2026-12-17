@@ -1,4 +1,3 @@
-#ag-trial-set { scroll-margin-top: 10rem; }
 .ag-purchase-dock { display: none; }
 @media (max-width: 749px) {
   body:not(.overflow-hidden):not(:has(dialog[open], .drawer.active, .menu-opening, .cart-notification.active, details[open] .search-modal, product-modal[open], input:focus, textarea:focus)) .ag-purchase-dock:not([hidden]) {
@@ -11,4 +10,36 @@
     box-shadow: 0 -2px 14px #0001;
   }
   .ag-purchase-dock button { min-height: 48px; }
+}
+
+.ag-launch, .ag-terms { display:block; letter-spacing:normal; line-height:1.55; }
+.ag-launch { color:#934016; font-size:13px; font-weight:600; }
+.ag-launch b { font-size:16px; white-space:nowrap; }
+.ag-terms { font-size:12px; color:#604c3f; margin:6px 0 14px; }
+[data-ag-offer][hidden] { display:none !important; }
+.ag-home .ag-hero-cta .ag-launch { margin-top:3px; font-size:12px; }
+.ag-set-options a .ag-launch { margin:3px 0; }
+.ag-set-options a .ag-launch b { display:inline-block; }
+.ag-choices { background:#faf5ec; padding:16px 18px 6px; color:#30251a; font-size:14px; }
+.ag-choices > strong { display:block; margin-bottom:6px; }
+.ag-choices a {
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px;
+  text-decoration:none; color:inherit; border-top:1px solid #d8cbb8;
+  padding:11px 0; min-height:48px; line-height:1.45; letter-spacing:0;
+}
+.ag-choices a span:nth-child(2) { text-align:right; }
+.ag-choices a:hover, .ag-set-copy h3 a:hover { text-decoration:underline; }
+.ag-choices a:focus-visible { outline:2px solid #934016; }
+@media(max-width:749px) {
+  .ag-home .ag-restored-hero .ag-hero-cta {
+    left:5%; max-width:90%; gap:12px; padding:12px 16px; letter-spacing:.06em;
+    bottom:max(32px, calc(100% - 100svh + 42px + env(safe-area-inset-bottom)));
+  }
+  .ag-home .ag-restored-hero .ag-hero-cta svg { width:34px; }
+  .ag-set-copy .ag-set-options li > a {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:14px 12px;
+  }
+  .ag-set-copy .ag-set-options li > a > span:nth-child(2) { text-align:left; grid-row:2; }
+  .ag-set-copy .ag-set-options li > a > span:last-child { grid-column:2; grid-row:1 / 3; }
+  .ag-set-copy .ag-set-options li > a .ag-launch { display:inline-block; margin-left:8px; }
 }

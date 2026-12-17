@@ -1,0 +1,23 @@
+{% doc %}
+  500円券の適用例。期限・条件は agaruke-benefits.js と共通。
+  @param {product} offer - 対象セット
+  @param {string} mode - hero / price / terms / detail
+{% enddoc %}
+{%- assign price = offer.selected_or_first_available_variant.price -%}
+{%- assign now_seconds = 'now' | date: '%s' | plus: 0 -%}
+{%- if cart.currency.iso_code == 'JPY' and price >= 380000 and now_seconds < 1801407600 and offer.available -%}
+  {%- assign initial = price | minus: 50000 | money -%}
+  {%- assign en = false -%}
+  {%- if request.locale.iso_code == 'en' -%}{%- assign en = true -%}{%- endif -%}
+  {% if mode == 'hero' %}
+    <small class="ag-launch" data-ag-offer>{% if en %}First use · {{ initial }} after ¥500 off + shipping{% else %}初回500円券で {{ initial }}（送料別）{% endif %}</small>
+  {% elsif mode == 'price' or mode == 'detail' %}
+    <span class="ag-launch" data-ag-offer>{% if en %}First use{% else %}初回券適用時{% endif %} <b>{{ initial }}</b></span>
+  {% endif %}
+  {% if mode == 'terms' or mode == 'detail' %}
+    <span class="ag-terms" data-ag-offer>
+      {% if en %}¥500 off once per customer on orders of ¥3,800 or more before shipping. Applied in cart if no other coupon is selected. Check your total at checkout.
+      {% else %}初回500円クーポンは商品合計3,800円以上でお一人様1回。ほかの券を選んでいない場合、カートで自動適用。送料は会計画面でご確認ください。{% endif %}
+    </span>
+  {% endif %}
+{%- endif -%}

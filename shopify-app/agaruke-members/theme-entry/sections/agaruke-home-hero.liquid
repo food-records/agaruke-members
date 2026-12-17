@@ -12,8 +12,11 @@
         </picture>
       </div>
     {% endif %}
-    <a class="ag-hero-cta" href="{{ section.settings.cta_url | default: '#ag-products' }}">
-      <span>{% render 'agaruke-copy', copy_settings: section.settings, key: 'cta_label' %}</span>
+    {% assign trial = all_products['agaruke-3種セット-1'] %}
+    <a class="ag-hero-cta" data-ag-event="ag_hero_tap" href="{{ trial.url | default: section.settings.cta_url | default: '#ag-products' }}">
+      <span>{% if request.locale.iso_code == 'en' %}See the 3-meal set{% else %}お試し3食セットを見る{% endif %}
+        {% render 'agaruke-set-price', offer: trial, mode: 'hero' %}
+      </span>
       <svg width="56" height="14" viewBox="0 0 56 14" fill="none" aria-hidden="true"><path d="M1 7h52m-5-4 5 4-5 4" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </div>

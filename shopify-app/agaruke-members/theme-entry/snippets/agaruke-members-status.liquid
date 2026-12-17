@@ -39,6 +39,7 @@
   <script type="module" src="{{ 'agaruke-coupons.js' | asset_url }}"></script>
   <script type="module" src="{{ 'agaruke-members-status.js' | asset_url }}"></script>
   {% if request.page_type == 'product' or request.page_type == 'index' %}
+    {% if request.page_type == 'product' %}{% render 'agaruke-set-choices' %}{% endif %}
     {{ 'agaruke-purchase.css' | asset_url | stylesheet_tag }}
     <script type="module" src="{{ 'agaruke-purchase.js' | asset_url }}"></script>
   {% endif %}
