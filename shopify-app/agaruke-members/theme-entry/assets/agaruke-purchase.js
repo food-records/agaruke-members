@@ -111,3 +111,26 @@ if (original) {
   window.addEventListener('pageshow', update);
   update();
 }
+
+const menu = document.getElementById('meal-menu');
+if (menu && info) {
+  const description = info.querySelector('.product__description');
+  const purchase = info.querySelector('.product-form__buttons')?.closest('product-form');
+  const title = info.querySelector('h1');
+  if (title) title.textContent = title.textContent.replace('（3セット・9食）','（全9食）').replace('（5セット・15食）','（全15食）').replace(/お試し3種セット$/, 'お試し3種セット（全3食）');
+  if (purchase) purchase.after(menu.content.cloneNode(true));
+  else description?.after(menu.content.cloneNode(true));
+}
+if (document.documentElement?.lang?.startsWith('ja')) {
+  const mealTitle = text => text.replace(/（3セット・9食）/g, '（全9食）').replace(/（5セット・15食）/g, '（全15食）');
+  document.title = mealTitle(document.title);
+  const formatMeals = root => root.querySelectorAll('.card__heading a, .cart-item__name, .cart-notification-product__name').forEach(el => {
+    for (const node of el.childNodes) {
+      if (node.nodeType === 3 && node.textContent.includes('セット・')) node.textContent = mealTitle(node.textContent);
+    }
+  });
+  formatMeals(document);
+  document.querySelectorAll('product-recommendations, cart-drawer, cart-items, cart-notification').forEach(root => {
+    new MutationObserver(() => formatMeals(root)).observe(root, { childList:true, subtree:true });
+  });
+}

@@ -1,0 +1,28 @@
+<section class="meal-rates">
+<p>AGARUKE　/　冷凍便</p>
+<h1>国内の送料</h1>
+<p>商品合計10,000円以上で国内送料無料。9食・15食は初回クーポン適用後も対象です。</p>
+{% assign trial = all_products['agaruke-3種セット-1'] %}
+{% assign current = 'now' | date: '%s' | plus: 0 %}
+{% if current < 1801407600 and cart.currency.iso_code == 'JPY' and trial.available %}
+  {% assign show_example = true %}
+  <p data-ag-offer>送料込みの例は、お試し3食に初回500円クーポンを適用した場合です。金額は税込です。</p>
+{% endif %}
+{% assign areas = '宮城・山形・福島・茨城・栃木・群馬・埼玉・千葉・東京・神奈川・新潟・富山・石川・福井・山梨・長野・岐阜・静岡・愛知・三重,青森・岩手・秋田・滋賀・京都・大阪・兵庫・奈良・和歌山,鳥取・島根・岡山・広島・山口・徳島・香川・愛媛・高知,北海道・福岡・佐賀・長崎・熊本・大分・宮崎・鹿児島,沖縄' | split: ',' %}
+{% assign rates = '99000,110000,125000,155000,220000' | split: ',' %}
+{% for area in areas %}
+  {% assign rate = rates[forloop.index0] | plus: 0 %}
+  <article><strong>送料 {{ rate | money_without_currency }}円</strong>
+  {% if show_example %}<span data-ag-offer>初回3食 合計 {{ trial.price | minus: 50000 | plus: rate | money }}</span>{% endif %}
+  <p>{{ area }}</p></article>
+{% endfor %}
+<p>お届け先と割引を反映した最終金額は、お会計時にご確認ください。</p>
+<a href="{{ trial.url }}">お試し3食の詳細を見る →</a>
+<a href="{{ routes.root_url }}#ag-products">食数と価格を見比べる →</a>
+</section>
+<style>
+.meal-rates{max-width:680px;margin:40px auto;padding:0 22px 60px;font-size:15px;line-height:1.8}
+.meal-rates h1{font-size:28px}.meal-rates article{border-top:1px solid #d8cbbb;padding:18px 0}
+.meal-rates span{color:#943612;display:inline-block;margin-left:10px}
+.meal-rates article p{margin:6px 0 0;font-size:14px}.meal-rates a{display:block;color:#853113;padding:10px 0}
+</style>

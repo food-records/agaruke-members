@@ -1,0 +1,17 @@
+{% if request.locale.iso_code == 'ja' %}
+{% assign portions = 1 %}
+{% if product.handle contains '9食' %}{% assign portions = 3 %}{% elsif product.handle contains '15食' %}{% assign portions = 5 %}{% endif %}
+<template id="meal-menu"><section class="meal-menu" id="meal-contents">
+<h2>届くのは、この3品を各{{ portions }}食</h2>
+{% assign dish = all_products['チキンオーバースパイスカレー-chicken-over-spice-curry'] %}
+<article>{% if dish.featured_image %}{{ dish.featured_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: dish.title }}{% endif %}
+<div><b>7種のスパイスカレーとチキン</b><p>香ばしく焼いたチキンに、まろやかなホワイトソースと紫キャベツのピクルスを添えて。ご飯はご用意ください。</p><details><summary>1食分の内容量</summary>チキン100g、カレー150g、ホワイトソース40g、ピクルス20g</details></div></article>
+{% assign dish = all_products['肉汁ミートボール-トマトソース-meatball-with-tomato-sauce'] %}
+<article>{% if dish.featured_image %}{{ dish.featured_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: dish.title }}{% endif %}
+<div><b>肉汁ミートボール</b><p>肉汁を閉じ込めた大きな3個に濃厚なトマトソース。じゃがいものグラタンとブロッコリーも一緒に。</p><details><summary>1食分の内容量</summary>ミートボール約100g、ソース80g、ドフィノア60g、ブロッコリー50g</details></div></article>
+{% assign dish = all_products['トロじゅわ豚角煮と牛すじ煮込み-braised-pork-belly-and-stewed-beef-tendon'] %}
+<article>{% if dish.featured_image %}{{ dish.featured_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: dish.title }}{% endif %}
+<div><b>豚角煮と牛すじ煮込み</b><p>とろりとした角煮と牛すじを一皿に。にんにくを効かせたほうれん草のナムルがアクセントです。</p><details><summary>1食分の内容量</summary>豚角煮100g、牛すじ煮込み50g、ナムル15g</details></div></article>
+<p>冷凍便でお届けします。保存・加熱方法、原材料・アレルゲンは各商品の表示をご確認ください。</p>
+</section></template>
+{% endif %}

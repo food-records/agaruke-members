@@ -5,11 +5,12 @@
 {% if handles contains product.handle %}
   <template id="ag-set-choices">
     <div class="ag-choices">
+      {% if request.locale.iso_code == "ja" %}<div class="meal-fees"><a href="#meal-contents" data-ag-event="ag_menu_jump">3品の写真・内容量を見る ↓</a></div>{% endif %}
       {% render 'agaruke-set-price', offer: product, mode: 'detail' %}
       {% if product.handle == handles.first %}
-        {% render 'agaruke-free-shipping' %}
+        {% render 'meal-postage' %}{% render 'agaruke-free-shipping' %}
       {% endif %}
-      <strong>{% if request.locale.iso_code == 'en' %}Other set sizes{% elsif product.handle == handles.first %}まとめ買いはこちら{% else %}ほかのセット数を見る{% endif %}</strong>
+      <strong>{% if request.locale.iso_code == 'en' %}Other set sizes{% elsif product.handle == handles.first %}まとめ買いはこちら{% else %}ほかの食数を見る{% endif %}</strong>
       {% assign sizes = '1,3,5' | split: ',' %}
       {% for handle in handles %}
         {% if handle == product.handle %}{% continue %}{% endif %}
@@ -17,7 +18,7 @@
         {% if other != blank and other.available %}
           {% assign count = sizes[forloop.index0] %}
           <a href="{{ other.url }}" data-ag-event="ag_bundle_{{ count }}">
-            <span>{% if request.locale.iso_code == 'en' %}{{ count }} {% if count == '1' %}set{% else %}sets{% endif %} · {{ count | times: 3 }} meals{% else %}{{ count }}セット・{{ count | times: 3 }}食{% endif %}
+            <span>{% if request.locale.iso_code == 'en' %}{{ count }} {% if count == '1' %}set{% else %}sets{% endif %} · {{ count | times: 3 }} meals{% else %}{{ count | times: 3 }}食（各{{ count }}食）{% endif %}
               {% render 'agaruke-free-shipping', offer: other %}
             </span>
             <span>{{ other.selected_or_first_available_variant.price | money }} {% render 'agaruke-set-price', offer: other, mode: 'price' %}</span>
@@ -27,4 +28,5 @@
       {% endfor %}
     </div>
   </template>
+  {% render 'meal-menu' %}
 {% endif %}

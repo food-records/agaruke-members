@@ -34,26 +34,16 @@
               {% if offer != blank %}
                 {% assign meals = size | times: 3 %}
                 {% assign priced_variant = offer.selected_or_first_available_variant %}
-                <li>
-                  <a data-ag-event="ag_table_{{ size }}" href="{{ offer.url }}" {% if size == '1' %}class="ag-set-option-first"{% endif %}>
-                    <span>
-                      <strong>{% if request.locale.iso_code == 'en' %}{{ size }} {% if size == '1' %}set{% else %}sets{% endif %} · {{ meals }} meals{% else %}{{ size }}セット · {{ meals }}食{% endif %}</strong>
-                      {% render 'agaruke-free-shipping', offer: offer %}
-                      {% if size == '1' %}<small>{% if request.locale.iso_code == 'en' %}Try all three dishes{% else %}初めての方に、3つの味を各1食{% endif %}</small>{% endif %}
-                    </span>
-                    <span>
-                      <strong>{{ priced_variant.price | money }}</strong>
-                      {% render 'agaruke-set-price', offer: offer, mode: 'price' %}
-                      {% if priced_variant.compare_at_price > priced_variant.price %}
-                        {% assign savings = priced_variant.compare_at_price | minus: priced_variant.price %}
-                        <small>
-                          <s>{{ priced_variant.compare_at_price | money }}</s>
-                          {% if request.locale.iso_code == 'en' %}Save {{ savings | money }}{% else %}単品合計より{{ savings | money }}お得{% endif %}
-                        </small>
-                      {% endif %}
-                    </span>
-                    <span aria-hidden="true">↗</span>
+                <li class="meal-option">
+                  {% if size == '3' %}<h4>{% if request.locale.iso_code == 'en' %}Stock up{% else %}まとめ買いなら国内送料無料{% endif %}</h4>{% endif %}
+                  <a data-ag-event="ag_table_{{ size }}" href="{{ offer.url }}" class="meal-link{% if size == '1' %} ag-set-option-first{% endif %}">
+                    <b>{% if request.locale.iso_code == 'en' %}{{ meals }} meals{% elsif size == '1' %}お試し3種セット（全3食）{% else %}{{ meals }}食まとめ買い{% endif %}</b>
+                    <div>{% if request.locale.iso_code == 'en' %}3 dishes × {{ size }} each{% else %}3種類を各{{ size }}食ずつ{% endif %} {% render 'agaruke-free-shipping', offer: offer %}</div>
+                    {% render 'agaruke-set-price', offer: offer, mode: 'price' %}
+                    <div class="meal-normal">{% if request.locale.iso_code == 'en' %}Regular{% else %}通常価格{% endif %} {{ priced_variant.price | money }}{% if size == '1' %}{% if request.locale.iso_code == 'en' %} + shipping{% else %}（送料別）{% endif %}{% endif %}</div>
+                    <div class="meal-action">{% if request.locale.iso_code == 'en' %}See {{ meals }} meals{% else %}{% if size == '1' %}お試し{% endif %}{{ meals }}食の詳細を見る{% endif %}　→</div>
                   </a>
+                  {% if size == '1' %}{% render 'meal-postage' %}{% endif %}
                 </li>
               {% endif %}
             {% endfor %}

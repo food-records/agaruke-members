@@ -67,3 +67,26 @@
 @media(min-width: 750px) {
   .ag-home .ag-restored-hero .ag-hero-cta { border-bottom:2px solid currentColor; }
 }
+
+.ag-set-copy .ag-set-options li.meal-option > a.meal-link { display:block; padding:16px 12px; font-size:14px; line-height:1.65; text-align:left; }
+.meal-link > b {font-size:17px}
+.meal-link .ag-launch:not([hidden]) {display:block;margin:8px 0 0;color:#98370f}
+.meal-link .ag-launch b {font-size:21px}
+.meal-normal {font-size:13px}
+.meal-action {margin-top:12px;padding:10px 3px;text-align:center;color:#853113;border:1px solid #853113;font-weight:700}
+.ag-set-option-first .meal-action {color:white;background:#853113}
+.meal-option h4 {margin:24px 0 4px;font-size:17px}
+.meal-fees {padding:10px 0;font-size:13px}
+.meal-fees a {color:#703014;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:8px 0}
+.meal-menu {margin:24px 0;font-size:14px;line-height:1.7}
+.meal-menu h2 {font-size:20px}
+.meal-menu article {display:grid;grid-template-columns:28% 1fr;gap:14px;padding:16px 0;border-top:1px solid #dbcbb4}
+.meal-menu img {width:100%;height:auto;border-radius:5px}
+.meal-menu p {margin:6px 0}
+.meal-menu summary {text-decoration:underline;font-size:13px;padding:8px 0}
+.ag-home .meal-option .meal-fees a, .ag-choices .meal-fees a {
+  display:block; text-align:center; padding:9px 0; border:0; color:#703014;
+  text-decoration:underline; text-underline-offset:4px; line-height:1.8; font-size:13px;
+}
+.ag-choices .meal-fees {padding:0}
+.meal-menu {scroll-margin-top:96px}
