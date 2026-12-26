@@ -374,6 +374,12 @@
       tabindex="-1"
       data-template="{{ template.name }}"
     >
+      {% if request.page_type == 'collection' and collection.handle == 'all' and request.locale.iso_code == 'ja' %}
+        <div class="page-width">
+          <h1 class="h2">商品一覧</h1>
+          <p>AGARUKE（アガルケ）の料理を、単品と3種セットからお選びいただけます。</p>
+        </div>
+      {% endif %}
       {{ content_for_layout }}
     </main>
 
