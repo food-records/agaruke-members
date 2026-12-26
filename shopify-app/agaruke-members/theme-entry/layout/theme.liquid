@@ -15,18 +15,35 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- liquid
+      assign ag_title = page_title
+      assign ag_description = page_description
+      if request.locale.iso_code == 'ja'
+        if request.page_type == 'index'
+          if page_title contains 'ミールキット'
+            assign ag_title = 'AGARUKE（アガルケ）公式通販｜温めて盛りつける、冷凍のごちそう'
+          endif
+          if page_description contains 'ミールキット'
+            assign ag_description = 'AGARUKE（アガルケ）は、FOOD RECORDSがお店の料理を冷凍でお届けするブランドです。温めて、お気に入りの器に盛りつけて。カレー、肉汁ミートボール、豚角煮と牛すじ煮込みを楽しめるお試し3食セットをご用意しています。'
+          endif
+        elsif request.page_type == 'collection' and collection.handle == 'all' and page_title == 'All'
+          assign ag_title = '商品一覧｜AGARUKE（アガルケ）公式通販'
+          assign ag_description = 'AGARUKE（アガルケ）の冷凍のごちそうを、単品と3種セットから選べます。お試し3食、まとめ買いの9食・15食をお比べください。'
+        endif
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ ag_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless ag_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+    {% if ag_description %}
+      <meta name="description" content="{{ ag_description | escape }}">
     {% endif %}
 
-    {% render 'meta-tags' %}
+    {% render 'meta-tags', page_title: ag_title, page_description: ag_description %}
 
     <script type="module">
       import * as StandardEvents from 'https://cdn.shopify.com/storefront/standard-events.js';

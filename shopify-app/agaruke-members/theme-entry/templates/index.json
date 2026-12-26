@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "agaruke_hero": {
@@ -28,20 +37,20 @@
           "settings": {
             "eyebrow": "ABOUT AGARUKE",
             "eyebrow_en": "ABOUT AGARUKE",
-            "heading": "温めて盛り付けるだけの、簡単ミールキット。",
-            "heading_en": "Easy meal kits. Just heat and plate.",
+            "heading": "食べる時間を、自分を大切にする時間に。",
+            "heading_en": "Make mealtime a moment for yourself.",
             "lead": "ココロに栄養を、気分が上がる一皿を。",
             "lead_en": "Nourish your soul with a meal that lifts your mood.",
-            "body": "AGARUKEは、温めて盛りつけるだけで楽しめる\n冷凍ミールキットをお届けします。",
-            "body_en": "AGARUKE delivers frozen meal kits.\nSimply heat, plate, and enjoy.",
-            "closing": "ハレの日ではない、日常「ケ」のアップデート\n自分だけの「アガる」時間を食事から盛り上げます。",
-            "closing_en": "Make the everyday feel special.\nLet AGARUKE turn mealtime into a moment just for you.",
+            "body": "AGARUKE（アガルケ）は、温めて盛り付けるところから楽しむ体験型宅食サービスです。お気に入りの器に、自分の手で一皿を仕上げる。そんなひとときを、いつもの食卓へお届けします。",
+            "body_en": "AGARUKE brings a hands-on dining experience to your home. Warm the food, finish the dish on your favorite plate, and take a moment to enjoy what you made.",
+            "closing": "一日頑張った夜にも、ゆっくり過ごす休日のお昼にも。",
+            "closing_en": "Enjoy it after a busy day or over a leisurely weekend lunch.",
             "cta": "商品を見る",
             "cta_en": "Shop products",
             "caption": "あなたらしく、盛りつけて。",
             "caption_en": "Plate it your way.",
             "cta_url": "",
-            "image": "shopify://shop_images/moritsuke-image.png",
+            "image": "",
             "image_alt": "ミートボールと付け合わせを、お気に入りの器に盛り付けるひととき。",
             "image_alt_en": "Plating meatballs and accompaniments on a favorite dish."
           }
@@ -55,13 +64,13 @@
             "eyebrow_en": "DELIVERY",
             "heading": "こんなかたちで、\nお届けします。",
             "heading_en": "Delivered frozen,\nready for your moment.",
-            "body": "冷凍ミールキットを、箱に詰めてお届け。\n届いたら冷凍庫で保存し、食べたいときにお楽しみください。",
+            "body": "冷凍した料理を、箱に詰めてお届け。\n届いたら冷凍庫で保存し、食べたいときにお楽しみください。",
             "body_en": "Your frozen meal kits arrive packed in a box.\nStore them in your freezer and enjoy whenever you like.",
             "closing": "温めて、お気に入りのお皿に。\nいつもの食卓で、AGARUKEの一皿を。",
             "closing_en": "Simply heat and arrange on your favorite plate.\nEnjoy a little AGARUKE at your everyday table.",
             "note": "写真はお届けイメージです。内容はご注文の商品によって異なります。",
             "note_en": "Delivery image for illustration. Contents vary depending on the items ordered.",
-            "image_alt": "冷凍ミールキットを箱に詰めたお届けイメージ",
+            "image_alt": "AGARUKEの冷凍の料理を箱に詰めたお届けイメージ",
             "image_alt_en": "An open box containing packaged frozen meal kits",
             "show_on_home": false
           }
@@ -107,8 +116,8 @@
           "settings": {
             "eyebrow": "OUR MENU",
             "eyebrow_en": "OUR MENU",
-            "heading": "気分が上がる\n一皿を選ぶ。",
-            "heading_en": "Choose a meal\nto lift your mood.",
+            "heading": "今日のご褒美に、どの一皿？",
+            "heading_en": "What are you in the mood for today?",
             "list_cta": "商品一覧を見る",
             "list_cta_en": "View all products",
             "detail_cta": "詳しく見る",
@@ -275,12 +284,24 @@
             "product": "agaruke-3種セット-1",
             "eyebrow": "はじめての方に",
             "eyebrow_en": "A first taste of AGARUKE",
-            "description": "カレー、ミートボール、豚角煮と牛すじ煮込み。\n3種類の一皿を、それぞれ1個ずつ楽しめるセットです。",
-            "description_en": "Discover three dishes: spice curry, meatballs, and braised pork belly with stewed beef tendon. One of each, in one set.",
+            "description": "スパイスカレーとチキン、肉汁ミートボール、豚角煮と牛すじ煮込み。温めて、お気に入りの器で一皿に。盛り付ける時間もお楽しみください。",
+            "description_en": "Spiced curry and chicken, juicy meatballs, and braised pork and beef. Warm each dish and make it your own on your favorite plate.",
             "cta": "セットの内容を見る",
             "cta_en": "Explore the set",
             "single_heading": "お好みの一皿を、単品でも。",
-            "single_heading_en": "Choose your favorites individually."
+            "single_heading_en": "Choose your favorites individually.",
+            "product_3": "agaruke-3種セット-3セット-9食",
+            "product_5": "agaruke-3種セット-5セット-15食"
+          }
+        },
+        "ag_faq_privacy": {
+          "type": "faq",
+          "settings": {
+            "question": "カード情報や配送先はどのように管理されますか？",
+            "question_en": "How do you protect my payment and delivery information?",
+            "answer": "決済はShopifyの画面を通じて処理され、当社はカード番号の全桁やセキュリティコードを取得・保存しません。配送先などの注文情報はShopifyで管理し、業務上不要な端末や、安全に管理できないサービスへは移しません。",
+            "answer_en": "Payments are processed through Shopify checkout. We do not collect or store full card numbers or security codes. We manage delivery and order information in Shopify and keep it off devices or services where it is not needed or cannot be managed securely.",
+            "show_privacy_policy": true
           }
         }
       },
@@ -302,6 +323,7 @@
         "ag_faq_2",
         "ag_faq_3",
         "ag_faq_4",
+        "ag_faq_privacy",
         "ag_members",
         "ag_bottom",
         "featured_set"
